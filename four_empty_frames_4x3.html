@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>빈 프레임 4:3</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .integrated-system-panel {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            border: 3px solid #333;
+            border-radius: 15px;
+            padding: 0;
+            width: 800px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .system-header {
+            background: linear-gradient(180deg, #666666, #555555);
+            color: #ffffff;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 30px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 2px;
+            text-shadow: none;
+            border-radius: 12px 12px 0 0;
+            border-bottom: 3px solid #333;
+            box-shadow: none;
+        }
+        
+        .frames-grid {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .frame-container {
+            position: relative;
+            border: 2px solid #333;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 1px 2px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .frame-content {
+            background: #000000;
+            aspect-ratio: 4 / 3;
+            width: 720px;
+            margin: 10px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #444;
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+        }
+        
+        .frame-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            z-index: 1;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">빈 프레임 4:3 비율</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">INTEGRATED SYSTEM 스타일 - 검은 배경 4:3 비율 프레임</p>
+        
+        <div class="integrated-system-panel">
+            <!-- 최상위 시스템 헤더 -->
+            <div class="system-header">
+                INTEGRATED SYSTEM
+            </div>
+            
+            <!-- 1개 프레임 -->
+            <div class="frames-grid">
+                <div class="frame-container">
+                    <div class="frame-content"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">프레임 구성:</span> 단일 빈 프레임<br>
+            <span class="highlight">비율:</span> 4:3 종횡비 유지<br>
+            <span class="highlight">내부 색상:</span> 검은색 배경 (#000000)<br>
+            <span class="highlight">헤더 색상:</span> 회색 INTEGRATED SYSTEM 헤더</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadFrameWithTitle('NOTIFICATION')">📱 NOTIFICATION</button>
+            <button class="download-btn secondary" onclick="downloadFrameWithTitle('BATTERY')">🔋 BATTERY</button>
+            <button class="download-btn tertiary" onclick="downloadFrameWithTitle('MONITORING')">📊 MONITORING</button>
+        </div>
+    </div>
+
+    <script>
+        // 다운로드 함수
+        function downloadFrameWithTitle(title) {
+            // 헤더 텍스트를 임시로 변경
+            const header = document.querySelector('.system-header');
+            const originalText = header.textContent;
+            header.textContent = title;
+            
+            const panel = document.querySelector('.integrated-system-panel');
+            
+            // html2canvas로 다운로드
+            html2canvas(panel).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'single_empty_frame_4x3_' + title.toLowerCase() + '.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                // 원래 텍스트로 복원
+                header.textContent = originalText;
+            }).catch(() => {
+                alert('다운로드를 위해서는 html2canvas 라이브러리가 필요합니다.');
+                // 에러 시에도 원래 텍스트로 복원
+                header.textContent = originalText;
+            });
+        }
+    </script>
+    
+    <!-- html2canvas 라이브러리 추가 -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+</body>
+</html>

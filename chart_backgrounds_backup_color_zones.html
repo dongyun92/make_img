@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 계기판 스타일 차트 배경</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 16px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 32px;
+        }
+        
+        .integrated-system-panel {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 0;
+            width: 674px;
+            margin: 16px auto;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            overflow: visible;
+            position: relative;
+        }
+        
+        .integrated-system-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            pointer-events: none;
+        }
+        
+        .system-header {
+            border: 2px solid #555;
+            border-bottom: 3px solid #555;
+            padding: 16px;
+            text-align: center;
+            font-family: 'SF Mono', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            background: linear-gradient(180deg, #4a4a4a, #3a3a3a);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 
+                0 3px 12px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            position: relative;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        .system-header::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+        
+        .group-container {
+            background: #0a0a0a;
+            border-bottom: 2px solid #333;
+            margin: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #222;
+            box-shadow: 
+                inset 0 1px 3px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .group-container::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 8px;
+            right: 8px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+        }
+        
+        .group-container:last-child {
+            border-bottom: none;
+        }
+        
+        .group-header {
+            background: linear-gradient(180deg, #00aa66, #008855);
+            border-bottom: 1px solid #333;
+            padding: 12px 16px;
+            font-family: 'SF Mono', monospace;
+            font-size: 13px;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(0, 170, 102, 0.4);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.6);
+        }
+        
+        .tabs-container {
+            display: flex;
+            background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+            border-bottom: 1px solid #333;
+            position: relative;
+        }
+        
+        .tab {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(180deg, #333333, #222222);
+            border: none;
+            border-right: 1px solid #444;
+            color: #999;
+            font-size: 13px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tab:last-child {
+            border-right: none;
+        }
+        
+        .tab:hover {
+            background: linear-gradient(180deg, #404040, #2a2a2a);
+            color: #ccc;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab.active {
+            background: linear-gradient(180deg, #00aa66, #008855);
+            color: #ffffff;
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(0, 170, 102, 0.5);
+            border-bottom: 3px solid #00ff88;
+            z-index: 2;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+        }
+        
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #555, #777, #555);
+            opacity: 0.6;
+        }
+        
+        .tabs-content-area {
+            padding: 5px;
+            background: #0a0a0a;
+            color: #ccc;
+            position: relative;
+        }
+        
+        .chart-container {
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            border: 2px solid #333;
+            border-radius: 8px;
+            height: 340px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            z-index: 1;
+        }
+        
+        .gauge-content-area {
+            padding: 5px;
+            background: #0a0a0a;
+            color: #ccc;
+            position: relative;
+        }
+        
+        .noise-gauge-container {
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            border: 2px solid #333;
+            border-radius: 8px;
+            height: 300px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08),
+                0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .noise-gauge-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            z-index: 1;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 8px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .noise-canvas {
+            background: transparent;
+            border: none;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 10px 19px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .download-btn.tertiary {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .download-btn.tertiary:hover {
+            background: linear-gradient(135deg, #e55527, #cc4722);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 12px 0;
+            max-width: 700px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.5); font-family: 'SF Mono', monospace; letter-spacing: 1px;">항공기 계기판 스타일 차트 배경</h2>
+        <p style="color: #888; font-size: 11px; margin-top: 0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);">막대그래프 배경 - 개발자가 막대만 추가하면 완성</p>
+        
+        <div class="integrated-system-panel">
+            <!-- 최상위 시스템 헤더 -->
+            <div class="system-header">
+                INTEGRATED SYSTEM
+            </div>
+            
+            <!-- 1그룹: TEMP/EFFICIENCY -->
+            <div class="group-container">
+                <div class="tabs-container">
+                    <button class="tab active" onclick="switchTab('temp', this)">
+                        TEMP
+                    </button>
+                    <button class="tab" onclick="switchTab('efficiency', this)">
+                        EFFICIENCY
+                    </button>
+                </div>
+                
+                <div class="tabs-content-area">
+                    <div id="temp-content" class="tab-content active">
+                        <div class="chart-container">
+                            <canvas id="tempCanvas" width="632" height="324"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div id="efficiency-content" class="tab-content">
+                        <div class="chart-container">
+                            <canvas id="efficiencyCanvas" width="632" height="324"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 2그룹: NOISE GAUGE -->
+            <div class="group-container">
+                <div class="group-header">
+                    NOISE GAUGE
+                </div>
+                
+                <div class="gauge-content-area">
+                    <div class="noise-gauge-container">
+                        <canvas id="noiseCanvas" class="noise-canvas" width="632" height="284"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadTempSystemComplete()">🌡️ TEMP 활성화 전체 시스템 (차트포함)</button>
+            <button class="download-btn secondary" onclick="downloadEfficiencySystemComplete()">⚡ EFFICIENCY 활성화 전체 시스템 (차트포함)</button>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn tertiary" onclick="downloadNoiseNeedleAndText()">📍 NOISE 게이지 초침+텍스트</button>
+            <button class="download-btn tertiary" onclick="downloadTempColorLines()">📊 TEMP 차트 컬러라인</button>
+            <button class="download-btn tertiary" onclick="downloadEfficiencyColorLines()">📈 EFFICIENCY 차트 컬러라인</button>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">메인 다운로드:</span> 각 탭이 활성화된 상태에서 모든 차트가 포함된 완전한 시스템 이미지<br>
+            <span class="highlight">TEMP 차트:</span> -20°C ~ 120°C 범위 (컬러라인 제거됨)<br>
+            <span class="highlight">EFFICIENCY 차트:</span> 0% ~ 100% 범위 (컬러라인 제거됨)<br>
+            <span class="highlight">NOISE 게이지:</span> 반원형 dB 게이지 (초침/텍스트 제거됨)<br>
+            <span class="highlight">분리 다운로드:</span> 제거된 요소들(초침/텍스트, 컬러라인)을 개별 다운로드 가능</p>
+        </div>
+    </div>
+
+    <script>
+        // Temperature 차트 배경 그리기 (참조 이미지 기반)
+        function drawTempChart() {
+            const canvas = document.getElementById('tempCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 배경 클리어
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 전체 배경 (검은색)
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 차트 영역 설정 (확장된 사이즈에 맞춰 조정)
+            const chartArea = {
+                left: 65,
+                top: 65,
+                right: 567,
+                bottom: 259,
+                width: 502,
+                height: 194
+            };
+            
+            // 메인 프레임 (참조 이미지의 회색 테두리) - 닫힌 사각형
+            ctx.strokeStyle = '#666666';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.rect(10, 10, canvas.width - 30, canvas.height - 20);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Temperature 제목 제거됨
+            
+            // TEMP 상단 수치 표시 제거됨
+            const barWidth = chartArea.width / 7;
+            
+            // 임계값 컬러 라인들 제거됨 - 배경만 표시
+            
+            // 세로 격자선들 (7개 온도 센서용)
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= 7; i++) {
+                const x = chartArea.left + i * barWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, chartArea.top);
+                ctx.lineTo(x, chartArea.bottom);
+                ctx.stroke();
+            }
+            
+            // 하단 온도 센서 라벨 (약어)
+            const tempLabels = ['BATT', 'MOT1', 'MOT2', 'MOT3', 'MOT4', 'INTV', 'CONV'];
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '15px "SF Mono", monospace';
+            
+            tempLabels.forEach((label, i) => {
+                const x = chartArea.left + (i + 0.5) * barWidth;
+                ctx.fillText(label, x, chartArea.bottom + 20);
+            });
+            
+            // 왼쪽 Y축 온도 스케일 (-20 ~ 120, 20도 간격)
+            ctx.fillStyle = '#cccccc';
+            ctx.font = '15px "SF Mono", monospace';
+            ctx.textAlign = 'right';
+            
+            const tempRange = 140; // -20 to 120 = 140도 범위
+            const tempSteps2 = 7; // -20, 0, 20, 40, 60, 80, 100, 120 (8개 값 = 7개 구간)
+            
+            for (let i = 0; i <= tempSteps2; i++) {
+                const temp = -20 + (i * 20); // -20부터 20도씩 증가
+                const y = chartArea.bottom - (i / tempSteps2) * chartArea.height;
+                ctx.fillText(temp + '°', chartArea.left - 10, y + 4);
+                
+                // 격자선 그리기 (Y축 값과 정확히 일치)
+                ctx.strokeStyle = '#333333';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(chartArea.left, y);
+                ctx.lineTo(chartArea.right, y);
+                ctx.stroke();
+            }
+            
+            // *** HTML 전용: 온도 위험도 컬러 구간 추가 ***
+            // 안전 구간 (≤ 60°C) - 녹색
+            const safeTemp = 60;
+            const safeTempY = chartArea.bottom - ((safeTemp + 20) / tempRange) * chartArea.height;
+            ctx.strokeStyle = '#00ff00';
+            ctx.fillStyle = '#00ff00';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, chartArea.bottom);
+            ctx.lineTo(chartArea.right, chartArea.bottom);
+            ctx.lineTo(chartArea.right, safeTempY);
+            ctx.lineTo(chartArea.left, safeTempY);
+            ctx.closePath();
+            ctx.globalAlpha = 0.15;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.stroke();
+            
+            // 주의 구간 (60°C ~ 90°C) - 노랑
+            const warningTemp = 90;
+            const warningTempY = chartArea.bottom - ((warningTemp + 20) / tempRange) * chartArea.height;
+            ctx.strokeStyle = '#ffff00';
+            ctx.fillStyle = '#ffff00';
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, safeTempY);
+            ctx.lineTo(chartArea.right, safeTempY);
+            ctx.lineTo(chartArea.right, warningTempY);
+            ctx.lineTo(chartArea.left, warningTempY);
+            ctx.closePath();
+            ctx.globalAlpha = 0.15;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.stroke();
+            
+            // 위험 구간 (≥ 90°C) - 빨강
+            ctx.strokeStyle = '#ff0000';
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, warningTempY);
+            ctx.lineTo(chartArea.right, warningTempY);
+            ctx.lineTo(chartArea.right, chartArea.top);
+            ctx.lineTo(chartArea.left, chartArea.top);
+            ctx.closePath();
+            ctx.globalAlpha = 0.15;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.stroke();
+        }
+        
+        // Efficiency 차트 배경 그리기 (참조 이미지 스타일)
+        function drawEfficiencyChart() {
+            const canvas = document.getElementById('efficiencyCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 배경 클리어
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 전체 배경 (검은색)
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 차트 영역 설정 (확장된 사이즈에 맞춰 조정)
+            const chartArea = {
+                left: 65,
+                top: 65,
+                right: 567,
+                bottom: 259,
+                width: 502,
+                height: 194
+            };
+            
+            // 메인 프레임 (참조 이미지의 회색 테두리) - 닫힌 사각형
+            ctx.strokeStyle = '#666666';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.rect(10, 10, canvas.width - 30, canvas.height - 20);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Efficiency 제목 제거됨
+            
+            // 상단 효율성 수치 표시 제거됨
+            const barWidth = chartArea.width / 5;
+            
+            // 임계값 컬러 라인들 제거됨 - 배경만 표시
+            
+            // 세로 격자선들 (5개 효율성 센서용)
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= 5; i++) {
+                const x = chartArea.left + i * barWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, chartArea.top);
+                ctx.lineTo(x, chartArea.bottom);
+                ctx.stroke();
+            }
+            
+            // 하단 효율성 센서 라벨 (약어)
+            const efficiencyLabels = ['BATT', 'MOT1', 'MOT2', 'MOT3', 'MOT4'];
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '15px "SF Mono", monospace';
+            
+            efficiencyLabels.forEach((label, i) => {
+                const x = chartArea.left + (i + 0.5) * barWidth;
+                ctx.fillText(label, x, chartArea.bottom + 20);
+            });
+            
+            // 왼쪽 Y축 효율성 스케일 (0 ~ 100%, 10% 간격)
+            ctx.fillStyle = '#cccccc';
+            ctx.font = '15px "SF Mono", monospace';
+            ctx.textAlign = 'right';
+            
+            const effSteps2 = 10; // 0%, 10%, 20%, ..., 100% (11개 값 = 10개 구간)
+            
+            for (let i = 0; i <= effSteps2; i++) {
+                const eff = i * 10; // 0부터 10%씩 증가
+                const y = chartArea.bottom - (i / effSteps2) * chartArea.height;
+                ctx.fillText(eff + '%', chartArea.left - 10, y + 4);
+                
+                // 격자선 그리기 (Y축 값과 정확히 일치)
+                ctx.strokeStyle = '#333333';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(chartArea.left, y);
+                ctx.lineTo(chartArea.right, y);
+                ctx.stroke();
+            }
+            
+            // *** HTML 전용: 효율성 위험도 컬러 구간 추가 ***
+            // 위험 구간 (≤ 30%) - 빨강
+            const dangerEff = 30;
+            const dangerEffY = chartArea.bottom - (dangerEff / 100) * chartArea.height;
+            ctx.strokeStyle = '#ff0000';
+            ctx.fillStyle = '#ff0000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, chartArea.bottom);
+            ctx.lineTo(chartArea.right, chartArea.bottom);
+            ctx.lineTo(chartArea.right, dangerEffY);
+            ctx.lineTo(chartArea.left, dangerEffY);
+            ctx.closePath();
+            ctx.globalAlpha = 0.15;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.stroke();
+            
+            // 주의 구간 (30% ~ 70%) - 노랑
+            const warningEff = 70;
+            const warningEffY = chartArea.bottom - (warningEff / 100) * chartArea.height;
+            ctx.strokeStyle = '#ffff00';
+            ctx.fillStyle = '#ffff00';
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, dangerEffY);
+            ctx.lineTo(chartArea.right, dangerEffY);
+            ctx.lineTo(chartArea.right, warningEffY);
+            ctx.lineTo(chartArea.left, warningEffY);
+            ctx.closePath();
+            ctx.globalAlpha = 0.15;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.stroke();
+            
+            // 안전 구간 (≥ 70%) - 녹색
+            ctx.strokeStyle = '#00ff00';
+            ctx.fillStyle = '#00ff00';
+            ctx.beginPath();
+            ctx.moveTo(chartArea.left, warningEffY);
+            ctx.lineTo(chartArea.right, warningEffY);
+            ctx.lineTo(chartArea.right, chartArea.top);
+            ctx.lineTo(chartArea.left, chartArea.top);
+            ctx.closePath();
+            ctx.globalAlpha = 0.15;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.stroke();
+        }
+        
+        // NOISE 게이지 배경 그리기 (반원형 dB 게이지) - 초침 제거됨
+        function drawNoiseGauge(context, canvasId) {
+            console.log('drawNoiseGauge 함수 시작, canvasId:', canvasId);
+            
+            try {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) {
+                    console.error('캔버스를 찾을 수 없습니다:', canvasId);
+                    return;
+                }
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height - 50; // 아래쪽에 배치 (60에서 50으로)
+                const radius = 189; // 140에서 155로 증가
+                const currentDB = 0; // 현재 dB 값 (초기값 0으로 설정)
+                
+                console.log('캔버스 크기:', canvas.width, 'x', canvas.height);
+                console.log('중심점:', centerX, centerY);
+            
+            // 배경 클리어
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 전체 배경 (검은색)
+            context.fillStyle = '#000000';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 메탈릭 외곽 베젤 (3D 효과) - 반원
+            const outerRadius = radius + 30;
+            
+            // 외곽 메탈 링 (하이라이트) - 위쪽 반원
+            const metalGradient1 = context.createLinearGradient(centerX - outerRadius, centerY, centerX + outerRadius, centerY);
+            metalGradient1.addColorStop(0, '#8a8a8a');
+            metalGradient1.addColorStop(0.3, '#b5b5b5');
+            metalGradient1.addColorStop(0.6, '#6a6a6a');
+            metalGradient1.addColorStop(1, '#8a8a8a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius, -Math.PI, 0);
+            context.strokeStyle = metalGradient1;
+            context.lineWidth = 10;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 내부 메탈 링 (그림자) - 위쪽 반원
+            const metalGradient2 = context.createLinearGradient(centerX + outerRadius, centerY, centerX - outerRadius, centerY);
+            metalGradient2.addColorStop(0, '#6a6a6a');
+            metalGradient2.addColorStop(0.3, '#4a4a4a');
+            metalGradient2.addColorStop(0.6, '#8a8a8a');
+            metalGradient2.addColorStop(1, '#6a6a6a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius - 8, -Math.PI, 0);
+            context.strokeStyle = metalGradient2;
+            context.lineWidth = 6;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 게이지 내부 배경 (어두운 반원) - 위쪽
+            const innerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, outerRadius - 15);
+            innerGradient.addColorStop(0, '#1a1a1a');
+            innerGradient.addColorStop(0.8, '#0a0a0a');
+            innerGradient.addColorStop(1, '#000000');
+            
+            context.beginPath();
+            context.moveTo(centerX - outerRadius + 15, centerY);
+            context.arc(centerX, centerY, outerRadius - 15, -Math.PI, 0);
+            context.lineTo(centerX + outerRadius - 15, centerY);
+            context.closePath();
+            context.fillStyle = innerGradient;
+            context.fill();
+            
+            // 메인 트랙 (고급스러운 어두운 색) - 위쪽 반원
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI, 0);
+            context.strokeStyle = '#2a2a2a';
+            context.lineWidth = 13;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 트랙 내부 (더 어두운 색)
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI, 0);
+            context.strokeStyle = '#1a1a1a';
+            context.lineWidth = 10;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // dB 눈금 그리기 (0dB ~ 100dB, 10dB 간격) - 위쪽 반원
+            const dbRange = 100; // 0 ~ 100 dB
+            const angleRange = Math.PI; // 180도 (반원)
+            
+            for (let db = 0; db <= 100; db += 10) {
+                const angle = -Math.PI + (db / dbRange) * angleRange; // 왼쪽부터 오른쪽으로 (위쪽 반원)
+                
+                // 주요 눈금선
+                const innerR = radius - 12;
+                const outerR = radius + 12;
+                
+                const x1 = centerX + Math.cos(angle) * innerR;
+                const y1 = centerY + Math.sin(angle) * innerR;
+                const x2 = centerX + Math.cos(angle) * outerR;
+                const y2 = centerY + Math.sin(angle) * outerR;
+                
+                // 눈금 그림자 효과
+                context.beginPath();
+                context.moveTo(x1 + 1, y1 + 1);
+                context.lineTo(x2 + 1, y2 + 1);
+                context.strokeStyle = '#000';
+                context.lineWidth = 2;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // 메인 눈금
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#ffffff';
+                context.lineWidth = 2;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // dB 숫자 라벨
+                if (db % 20 === 0) { // 0, 20, 40, 60, 80, 100만 표시
+                    const textR = radius - 30;
+                    const textX = centerX + Math.cos(angle) * textR;
+                    const textY = centerY + Math.sin(angle) * textR;
+                    
+                    // 텍스트 그림자
+                    context.fillStyle = '#000';
+                    context.font = 'bold 15px "SF Mono", monospace';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'middle';
+                    context.fillText(db.toString(), textX + 1, textY + 1);
+                    
+                    // 메인 텍스트
+                    context.fillStyle = '#e0e0e0';
+                    context.fillText(db.toString(), textX, textY);
+                }
+            }
+            
+            // 5dB 간격 중간 눈금
+            for (let db = 5; db < 100; db += 5) {
+                if (db % 10 === 0) continue;
+                
+                const angle = -Math.PI + (db / dbRange) * angleRange;
+                const innerR = radius - 6;
+                const outerR = radius + 6;
+                
+                const x1 = centerX + Math.cos(angle) * innerR;
+                const y1 = centerY + Math.sin(angle) * innerR;
+                const x2 = centerX + Math.cos(angle) * outerR;
+                const y2 = centerY + Math.sin(angle) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#cccccc';
+                context.lineWidth = 1;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+            
+            // *** 기존 컬러존 제거 - HTML 전용 컬러라인과 중복되므로 주석 처리 ***
+            // 컬러존 표시 (초록-노랑-빨강) - 위쪽 반원
+            // 초록 구간 (0-50dB)
+            // context.beginPath();
+            // context.arc(centerX, centerY, radius - 2, -Math.PI, -Math.PI * 0.5);
+            // context.strokeStyle = '#00ff00';
+            // context.lineWidth = 2;
+            // context.lineCap = 'butt';
+            // context.stroke();
+            
+            // 노랑 구간 (50-80dB)
+            // context.beginPath();
+            // context.arc(centerX, centerY, radius - 2, -Math.PI * 0.5, -Math.PI * 0.2);
+            // context.strokeStyle = '#ffff00';
+            // context.lineWidth = 2;
+            // context.lineCap = 'butt';
+            // context.stroke();
+            
+            // 빨강 구간 (80-100dB)
+            // context.beginPath();
+            // context.arc(centerX, centerY, radius - 2, -Math.PI * 0.2, 0);
+            // context.strokeStyle = '#ff0000';
+            // context.lineWidth = 2;
+            // context.lineCap = 'butt';
+            // context.stroke();
+            
+            // 메인 게이지: 초침과 레버 제거됨 - LCD 박스만 유지
+            
+            // 강제로 중심 영역 클리어 (혹시 캐시된 초침/레버 제거)
+            context.save();
+            context.globalCompositeOperation = 'destination-out';
+            context.beginPath();
+            context.arc(centerX, centerY, 15, 0, 2 * Math.PI);
+            context.fill();
+            context.restore();
+            
+            // LCD 디스플레이 박스 (텍스트 제외)
+            const displayX = centerX - 35;
+            const displayY = centerY + 60;
+            const displayW = 70;
+            const displayH = 30;
+            
+            // 디스플레이 프레임 (3D 베젤 효과)
+            const frameGradient = context.createLinearGradient(displayX, displayY, displayX + displayW, displayY + displayH);
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(displayX - 3, displayY - 3, displayW + 6, displayH + 6, 6);
+            context.fill();
+            
+            // 디스플레이 배경 (LCD 스타일)
+            const displayGradient = context.createLinearGradient(displayX, displayY, displayX, displayY + displayH);
+            displayGradient.addColorStop(0, '#0a0a0a');
+            displayGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = displayGradient;
+            context.beginPath();
+            context.roundRect(displayX, displayY, displayW, displayH, 4);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < displayH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.02)';
+                context.fillRect(displayX, displayY + i, displayW, 1);
+            }
+            
+            // *** 초침(needle) 제거됨 - 원래 766~801 라인 ***
+            
+            // 중심 데시벨 박스 (LCD 스타일)
+            const centerBoxW = 100;  // 50 × 2
+            const centerBoxH = 40;   // 20 × 2
+            
+            // 박스 프레임 (3D 베젤 효과)
+            const centerFrameGradient = context.createLinearGradient(
+                centerX - centerBoxW/2, centerY - centerBoxH/2, 
+                centerX + centerBoxW/2, centerY + centerBoxH/2
+            );
+            centerFrameGradient.addColorStop(0, '#555555');
+            centerFrameGradient.addColorStop(0.5, '#333333');
+            centerFrameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = centerFrameGradient;
+            context.beginPath();
+            context.roundRect(centerX - centerBoxW/2 - 2, centerY - centerBoxH/2 - 2, centerBoxW + 4, centerBoxH + 4, 4);
+            context.fill();
+            
+            // 박스 배경 (LCD 스타일)
+            const centerBoxGradient = context.createLinearGradient(
+                centerX, centerY - centerBoxH/2, 
+                centerX, centerY + centerBoxH/2
+            );
+            centerBoxGradient.addColorStop(0, '#0a0a0a');
+            centerBoxGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = centerBoxGradient;
+            context.beginPath();
+            context.roundRect(centerX - centerBoxW/2, centerY - centerBoxH/2, centerBoxW, centerBoxH, 3);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < centerBoxH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.03)';
+                context.fillRect(centerX - centerBoxW/2, centerY - centerBoxH/2 + i, centerBoxW, 1);
+            }
+            
+            // *** HTML 전용: 컬러 구간과 테이퍼 초침 추가 (배경 뒤에 그려져서 z-order 맨 마지막에 다시 그리기) ***
+            
+            // 컬러 구간 표시 (HTML 전용) - 기존 위치와 구간에 맞춤
+            // 녹색 구간 (0-50dB) - 안전
+            context.beginPath();
+            context.arc(centerX, centerY, radius - 2, -Math.PI, -Math.PI * 0.5);
+            context.strokeStyle = '#00ff00';
+            context.lineWidth = 6;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 노란색 구간 (50-80dB) - 주의  
+            context.beginPath();
+            context.arc(centerX, centerY, radius - 2, -Math.PI * 0.5, -Math.PI * 0.2);
+            context.strokeStyle = '#ffff00';
+            context.lineWidth = 6;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 빨간색 구간 (80-100dB) - 위험
+            context.beginPath();
+            context.arc(centerX, centerY, radius - 2, -Math.PI * 0.2, 0);
+            context.strokeStyle = '#ff0000';
+            context.lineWidth = 6;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 테이퍼 초침 그리기 (다운로드 버전과 동일한 스타일)
+            const needleAngle = -Math.PI + (currentDB / dbRange) * angleRange;
+            const needleLength = radius - 8;
+            const needleEndX = centerX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = centerY + Math.sin(needleAngle) * needleLength;
+            
+            // 바늘 테이퍼 효과 (다운로드 버전과 동일)
+            const segments = 30;
+            const startWidth = 8;
+            const endWidth = 1;
+            const needleStartRadius = 5;
+            
+            // 바늘 그라데이션
+            const needleGradient = context.createLinearGradient(centerX, centerY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff4444');
+            needleGradient.addColorStop(0.5, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            // 테이퍼 바늘 몸체 그리기
+            context.beginPath();
+            
+            for (let i = 0; i <= segments; i++) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    context.moveTo(x1, y1);
+                } else {
+                    context.lineTo(x1, y1);
+                }
+            }
+            
+            for (let i = segments; i >= 0; i--) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                context.lineTo(x2, y2);
+            }
+            
+            context.closePath();
+            context.fillStyle = needleGradient;
+            context.fill();
+            
+            // 바늘 끝 (삼각형) - 다운로드 버전과 동일
+            const arrowSize = 6;
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.3) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.3) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.3) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.3) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = '#cc0000';
+            context.fill();
+            
+            // 중심점 (메탈릭 효과)
+            const centerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, 8);
+            centerGradient.addColorStop(0, '#888888');
+            centerGradient.addColorStop(0.7, '#444444');
+            centerGradient.addColorStop(1, '#222222');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, 8, 0, Math.PI * 2);
+            context.fillStyle = centerGradient;
+            context.fill();
+            context.strokeStyle = '#666666';
+            context.lineWidth = 1;
+            context.stroke();
+            
+            console.log('drawNoiseGauge 함수 완료');
+            
+            } catch (error) {
+                console.error('drawNoiseGauge 오류:', error);
+            }
+        }
+        
+        // 탭 전환 함수
+        function switchTab(tabName, element) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            element.classList.add('active');
+            document.getElementById(tabName + '-content').classList.add('active');
+        }
+        
+        // 컨텐츠 크기 자동 감지 및 크롭 함수
+        function cropToContent(canvas) {
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+            
+            let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
+            
+            // 투명하지 않은 픽셀을 찾아 실제 컨텐츠 영역 계산
+            for (let y = 0; y < canvas.height; y++) {
+                for (let x = 0; x < canvas.width; x++) {
+                    const alpha = data[(y * canvas.width + x) * 4 + 3];
+                    if (alpha > 0) {  // 투명하지 않은 픽셀
+                        minX = Math.min(minX, x);
+                        minY = Math.min(minY, y);
+                        maxX = Math.max(maxX, x);
+                        maxY = Math.max(maxY, y);
+                    }
+                }
+            }
+            
+            // 여백 추가 (10px)
+            const margin = 8;
+            minX = Math.max(0, minX - margin);
+            minY = Math.max(0, minY - margin);
+            maxX = Math.min(canvas.width - 1, maxX + margin);
+            maxY = Math.min(canvas.height - 1, maxY + margin);
+            
+            // 크롭된 캔버스 생성
+            const cropWidth = maxX - minX + 1;
+            const cropHeight = maxY - minY + 1;
+            const croppedCanvas = document.createElement('canvas');
+            croppedCanvas.width = cropWidth;
+            croppedCanvas.height = cropHeight;
+            const croppedCtx = croppedCanvas.getContext('2d');
+            
+            // 크롭된 영역 복사
+            croppedCtx.drawImage(canvas, minX, minY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
+            
+            return croppedCanvas;
+        }
+
+        // 다운로드 함수들
+        
+        // 1. 전체 시스템 다운로드 (페이지 전체)
+        function downloadComplete() {
+            // html2canvas 사용 또는 대체 방법
+            if (typeof html2canvas !== 'undefined') {
+                html2canvas(document.querySelector('.container')).then(canvas => {
+                    // 컨텐츠 실제 크기 감지 및 여백 제거
+                    const croppedCanvas = cropToContent(canvas);
+                    const link = document.createElement('a');
+                    link.download = '1_complete_system.png';
+                    link.href = croppedCanvas.toDataURL('image/png');
+                    link.click();
+                });
+            } else {
+                alert('전체 시스템 캡처를 위해서는 html2canvas 라이브러리가 필요합니다.');
+            }
+        }
+        
+        // 빈 INTEGRATED SYSTEM 영역만 그리기 (컨텐츠 제외)
+        function drawEmptyIntegratedSystem(context) {
+            const canvas = context.canvas;
+            
+            // 전체 배경
+            context.fillStyle = '#0a0a0a';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 메인 패널 배경
+            const panelGradient = context.createLinearGradient(0, 0, 0, canvas.height);
+            panelGradient.addColorStop(0, '#1a1a1a');
+            panelGradient.addColorStop(1, '#2a2a2a');
+            context.fillStyle = panelGradient;
+            context.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
+            
+            // 메인 패널 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 2;
+            context.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+            
+            // 1그룹: TEMP/EFFICIENCY 영역 (상단)
+            const group1Y = 60;
+            const group1H = 400;
+            
+            // 1그룹 배경
+            const group1Gradient = context.createLinearGradient(0, group1Y, 0, group1Y + group1H);
+            group1Gradient.addColorStop(0, '#1a1a1a');
+            group1Gradient.addColorStop(1, '#0f0f0f');
+            context.fillStyle = group1Gradient;
+            context.fillRect(40, group1Y, canvas.width - 80, group1H);
+            
+            // 1그룹 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 2;
+            context.strokeRect(40, group1Y, canvas.width - 80, group1H);
+            
+            // 탭 영역 배경 (빈 공간)
+            const tabsY = group1Y + 10;
+            const tabsH = 50;
+            context.fillStyle = '#2a2a2a';
+            context.fillRect(50, tabsY, canvas.width - 100, tabsH);
+            
+            // 탭 영역 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 2;
+            context.strokeRect(50, tabsY, canvas.width - 100, tabsH);
+            
+            // 차트 컨텐츠 영역 (빈 공간)
+            const contentY = tabsY + tabsH + 10;
+            const contentH = 320;
+            context.fillStyle = '#0a0a0a';
+            context.fillRect(50, contentY, canvas.width - 100, contentH);
+            
+            // 차트 컨텐츠 영역 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 2;
+            context.strokeRect(50, contentY, canvas.width - 100, contentH);
+            
+            // 2그룹: NOISE GAUGE 영역 (하단)
+            const group2Y = group1Y + group1H + 20;
+            const group2H = 300;
+            
+            // 2그룹 배경
+            const group2Gradient = context.createLinearGradient(0, group2Y, 0, group2Y + group2H);
+            group2Gradient.addColorStop(0, '#1a1a1a');
+            group2Gradient.addColorStop(1, '#0f0f0f');
+            context.fillStyle = group2Gradient;
+            context.fillRect(40, group2Y, canvas.width - 80, group2H);
+            
+            // 2그룹 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 2;
+            context.strokeRect(40, group2Y, canvas.width - 80, group2H);
+            
+            // NOISE 게이지 헤더 (빈 공간)
+            const noiseHeaderY = group2Y + 10;
+            const noiseHeaderH = 30;
+            context.fillStyle = '#2a2a2a';
+            context.fillRect(50, noiseHeaderY, canvas.width - 100, noiseHeaderH);
+            
+            // NOISE 게이지 헤더 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 1;
+            context.strokeRect(50, noiseHeaderY, canvas.width - 100, noiseHeaderH);
+            
+            // NOISE 게이지 컨텐츠 영역 (빈 공간)
+            const noiseContentY = noiseHeaderY + noiseHeaderH + 10;
+            const noiseContentH = 250;
+            context.fillStyle = '#0a0a0a';
+            context.fillRect(50, noiseContentY, canvas.width - 100, noiseContentH);
+            
+            // NOISE 게이지 컨텐츠 영역 테두리
+            context.strokeStyle = '#333';
+            context.lineWidth = 2;
+            context.strokeRect(50, noiseContentY, canvas.width - 100, noiseContentH);
+        }
+        
+        // 2. INTEGRATED SYSTEM (빈 영역만)
+        function downloadIntegratedSystem() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 664;   // 0.81배 축소된 가로 크기
+            tempCanvas.height = 486;  // 0.81배 축소된 세로 크기
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawEmptyIntegratedSystem(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = '2_integrated_system_empty.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // Canvas로 직접 시스템 그리기 함수들 (고정 크기)
+        function drawSystemToCanvas(canvas, activeTab = 'temp') {
+            const ctx = canvas.getContext('2d');
+            
+            // 투명 배경으로 시작
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 실제 DOM 크기에 맞춘 고정 크기 설정 (여백 최소화)
+            const panelX = 10;
+            const panelY = 10;
+            const panelWidth = 648;   // 0.81배 축소 (800×0.81)
+            const panelHeight = 575;  // 0.81배 축소 (710×0.81)
+            const radius = 12;
+            
+            // 베젤 효과가 포함된 메인 패널
+            ctx.save();
+            
+            // 외곽 그림자
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 8;
+            
+            // 메인 패널 배경
+            const gradient = ctx.createLinearGradient(panelX, panelY, panelX + panelWidth, panelY + panelHeight);
+            gradient.addColorStop(0, '#2a2a2a');
+            gradient.addColorStop(1, '#1a1a1a');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(panelX, panelY, panelWidth, panelHeight, radius);
+            ctx.fill();
+            
+            ctx.shadowColor = 'transparent';
+            
+            // 베젤 테두리
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 상단 하이라이트 베젤
+            const highlightGradient = ctx.createLinearGradient(panelX, panelY, panelX + panelWidth, panelY + 2);
+            highlightGradient.addColorStop(0, 'transparent');
+            highlightGradient.addColorStop(0.5, 'rgba(255, 255, 255, 0.2)');
+            highlightGradient.addColorStop(1, 'transparent');
+            
+            ctx.strokeStyle = highlightGradient;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(panelX + radius, panelY + 1);
+            ctx.lineTo(panelX + panelWidth - radius, panelY + 1);
+            ctx.stroke();
+            
+            ctx.restore();
+            
+            // 시스템 헤더
+            const headerY = panelY + 20;
+            const headerHeight = 60;
+            
+            // 헤더 배경
+            const headerGradient = ctx.createLinearGradient(panelX, headerY, panelX, headerY + headerHeight);
+            headerGradient.addColorStop(0, '#4a4a4a');
+            headerGradient.addColorStop(1, '#3a3a3a');
+            
+            ctx.fillStyle = headerGradient;
+            ctx.fillRect(panelX + 2, headerY, panelWidth - 4, headerHeight);
+            
+            // 헤더 테두리
+            ctx.strokeStyle = '#555';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(panelX + 2, headerY, panelWidth - 4, headerHeight);
+            
+            // 헤더 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 15px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('INTEGRATED SYSTEM', panelX + panelWidth/2, headerY + headerHeight/2);
+            
+            // 탭 영역 (실제 DOM 크기 반영)
+            const tabY = headerY + headerHeight + 18;  // 10 × 1.818 ≈ 18
+            const tabHeight = 91;  // 50 × 1.818 비례 조정
+            const tabWidth = (panelWidth - 73) / 2;  // 40 × 1.818 ≈ 73
+            
+            // TEMP 탭
+            const tempTabX = panelX + 20;
+            drawTab(ctx, tempTabX, tabY, tabWidth, tabHeight, 'TEMP', activeTab === 'temp');
+            
+            // EFFICIENCY 탭
+            const effTabX = tempTabX + tabWidth;
+            drawTab(ctx, effTabX, tabY, tabWidth, tabHeight, 'EFFICIENCY', activeTab === 'efficiency');
+            
+            // 차트 영역 (고정 크기 - 실제 canvas 크기 반영)
+            const chartY = tabY + tabHeight;
+            const chartHeight = 650; // 텍스트 크기 증가로 인한 높이 조정
+            
+            // 차트 컨테이너
+            const chartGradient = ctx.createLinearGradient(panelX, chartY, panelX, chartY + chartHeight);
+            chartGradient.addColorStop(0, '#1a1a1a');
+            chartGradient.addColorStop(1, '#0f0f0f');
+            
+            ctx.fillStyle = chartGradient;
+            ctx.fillRect(panelX + 36, chartY, panelWidth - 73, chartHeight);  // 20 × 1.818 ≈ 36, 40 × 1.818 ≈ 73
+            
+            // 차트 테두리
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(panelX + 36, chartY, panelWidth - 73, chartHeight);
+            
+            // NOISE GAUGE 영역 (고정 크기)
+            const noiseY = chartY + chartHeight + 18;  // 10 × 1.818 ≈ 18
+            const noiseHeight = 291; // 160 × 1.818 비례 조정
+            
+            // NOISE 헤더
+            const noiseHeaderHeight = 73;  // 40 × 1.818 ≈ 73
+            const noiseHeaderGradient = ctx.createLinearGradient(panelX, noiseY, panelX, noiseY + noiseHeaderHeight);
+            noiseHeaderGradient.addColorStop(0, '#00cc6a');
+            noiseHeaderGradient.addColorStop(1, '#00aa55');
+            
+            ctx.fillStyle = noiseHeaderGradient;
+            ctx.fillRect(panelX + 36, noiseY, panelWidth - 73, noiseHeaderHeight);
+            
+            // NOISE 헤더 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 15px "SF Mono", monospace';  // 18 × 1.818 ≈ 33
+            ctx.textAlign = 'center';
+            ctx.fillText('NOISE GAUGE', panelX + panelWidth/2, noiseY + noiseHeaderHeight/2);
+            
+            // NOISE 게이지 영역 (비어있음)
+            ctx.fillStyle = chartGradient;
+            ctx.fillRect(panelX + 36, noiseY + noiseHeaderHeight, panelWidth - 73, noiseHeight - noiseHeaderHeight);
+            
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(panelX + 36, noiseY + noiseHeaderHeight, panelWidth - 73, noiseHeight - noiseHeaderHeight);
+        }
+        
+        function drawTab(ctx, x, y, width, height, text, isActive) {
+            ctx.save();
+            
+            if (isActive) {
+                // 활성 탭 배경
+                const activeGradient = ctx.createLinearGradient(x, y, x, y + height);
+                activeGradient.addColorStop(0, '#00aa66');
+                activeGradient.addColorStop(1, '#008855');
+                ctx.fillStyle = activeGradient;
+                
+                // 글로우 효과
+                ctx.shadowColor = 'rgba(0, 170, 102, 0.5)';
+                ctx.shadowBlur = 15;
+            } else {
+                // 비활성 탭 배경
+                const inactiveGradient = ctx.createLinearGradient(x, y, x, y + height);
+                inactiveGradient.addColorStop(0, '#333333');
+                inactiveGradient.addColorStop(1, '#222222');
+                ctx.fillStyle = inactiveGradient;
+            }
+            
+            ctx.fillRect(x, y, width, height);
+            ctx.shadowColor = 'transparent';
+            
+            // 탭 테두리
+            ctx.strokeStyle = isActive ? '#00ff88' : '#444';
+            ctx.lineWidth = isActive ? 3 : 1;
+            ctx.strokeRect(x, y, width, height);
+            
+            // 탭 텍스트
+            ctx.fillStyle = isActive ? '#ffffff' : '#999';
+            ctx.font = 'bold 15px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, x + width/2, y + height/2);
+            
+            ctx.restore();
+        }
+        
+        // NOISE GAUGE 영역만 그리는 함수 (고정 크기)
+        function drawNoiseGaugeAreaToCanvas(canvas) {
+            const ctx = canvas.getContext('2d');
+            
+            // 투명 배경으로 시작
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // NOISE GAUGE 영역 설정 (실제 DOM 구조와 일치)
+            const containerMargin = 12; // integrated-system-panel 내부 margin
+            const containerX = containerMargin;
+            const containerY = containerMargin;
+            const containerWidth = canvas.width - (containerMargin * 2); // 전체 - 좌우 여백
+            const containerHeight = canvas.height - (containerMargin * 2); // 전체 - 상하 여백
+            const radius = 8;
+            
+            // group-container 베젤 효과 (DOM 스타일과 동일)
+            ctx.save();
+            
+            // 외곽 그림자
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.2)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 2;
+            
+            // group-container 배경 그라데이션
+            const containerGradient = ctx.createLinearGradient(containerX, containerY, containerX, containerY + containerHeight);
+            containerGradient.addColorStop(0, '#1a1a1a');
+            containerGradient.addColorStop(1, '#0f0f0f');
+            
+            ctx.fillStyle = containerGradient;
+            ctx.beginPath();
+            ctx.roundRect(containerX, containerY, containerWidth, containerHeight, radius);
+            ctx.fill();
+            
+            ctx.shadowColor = 'transparent';
+            
+            // 테두리 (DOM과 동일)
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 내부 inset 그림자 효과
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(containerX + 1, containerY + 1, containerWidth - 2, containerHeight - 2, radius - 1);
+            ctx.stroke();
+            
+            // 상단 하이라이트
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(containerX + radius, containerY + 1);
+            ctx.lineTo(containerX + containerWidth - radius, containerY + 1);
+            ctx.stroke();
+            
+            ctx.restore();
+            
+            // group-header 영역 (DOM 구조와 일치)
+            const headerMargin = 8; // group-container 내부 여백
+            const headerX = containerX + headerMargin;
+            const headerY = containerY + headerMargin;
+            const headerWidth = containerWidth - (headerMargin * 2);
+            const headerHeight = 50; // group-header 실제 높이
+            
+            // 헤더 배경 그라데이션 (DOM CSS와 동일)
+            const headerGradient = ctx.createLinearGradient(headerX, headerY, headerX, headerY + headerHeight);
+            headerGradient.addColorStop(0, '#4a4a4a');
+            headerGradient.addColorStop(1, '#3a3a3a');
+            
+            ctx.fillStyle = headerGradient;
+            ctx.beginPath();
+            ctx.roundRect(headerX, headerY, headerWidth, headerHeight, 6);
+            ctx.fill();
+            
+            // 헤더 베젤 효과
+            ctx.strokeStyle = '#555';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 헤더 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 15px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('NOISE GAUGE', headerX + headerWidth/2, headerY + headerHeight/2);
+            
+            // gauge-content-area 영역 (헤더 아래 나머지 공간)
+            const contentY = headerY + headerHeight + headerMargin;
+            const contentHeight = containerHeight - headerHeight - (headerMargin * 3);
+            
+            // noise-gauge-container 배경 (280px 높이에 맞춤)
+            const gaugeContainerGradient = ctx.createLinearGradient(headerX, contentY, headerX, contentY + contentHeight);
+            gaugeContainerGradient.addColorStop(0, '#1a1a1a');
+            gaugeContainerGradient.addColorStop(1, '#0f0f0f');
+            
+            ctx.fillStyle = gaugeContainerGradient;
+            ctx.beginPath();
+            ctx.roundRect(headerX, contentY, headerWidth, contentHeight, 8);
+            ctx.fill();
+            
+            // 내부 컨테이너 테두리
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 내부 inset 그림자 효과 (noise-gauge-container 스타일)
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(headerX + 1, contentY + 1, headerWidth - 2, contentHeight - 2, 7);
+            ctx.stroke();
+        }
+
+        // 3. 전체 시스템 - TEMP 탭 활성화 상태 (차트 컨텐츠 비운 상태)
+        function downloadTempArea() {
+            // Canvas로 직접 그리기 (고정 크기)
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 664;    // 0.81배 축소된 가로 크기 
+            tempCanvas.height = 486;   // 0.81배 축소된 세로 크기
+            
+            // TEMP 탭이 활성화된 상태로 시스템 그리기
+            drawSystemToCanvas(tempCanvas, 'temp');
+            
+            const link = document.createElement('a');
+            link.download = '3_temp_activated_system_empty.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 4. 전체 시스템 - EFFICIENCY 탭 활성화 상태 (차트 컨텐츠 비운 상태)
+        function downloadEfficiencyArea() {
+            // Canvas로 직접 그리기 (고정 크기)
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 664;    // 0.81배 축소된 가로 크기 
+            tempCanvas.height = 486;   // 0.81배 축소된 세로 크기
+            
+            // EFFICIENCY 탭이 활성화된 상태로 시스템 그리기
+            drawSystemToCanvas(tempCanvas, 'efficiency');
+            
+            const link = document.createElement('a');
+            link.download = '4_efficiency_activated_system_empty.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // TEMP 활성화된 전체 시스템 (모든 차트 포함)
+        function downloadTempSystemComplete() {
+            // TEMP 탭을 활성화
+            switchTab('temp', document.querySelector('.tab'));
+            
+            // 잠시 대기 후 전체 패널 캡처
+            setTimeout(() => {
+                const fullSystem = document.querySelector('.integrated-system-panel');
+                
+                html2canvas(fullSystem, {
+                    backgroundColor: null, // 투명 배경
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    logging: false
+                }).then(canvas => {
+                    const croppedCanvas = cropToContent(canvas);
+                    const link = document.createElement('a');
+                    link.download = 'temp_system_complete.png';
+                    link.href = croppedCanvas.toDataURL('image/png');
+                    link.click();
+                }).catch(error => {
+                    console.error('TEMP 시스템 캡처 오류:', error);
+                    alert('캡처 중 오류가 발생했습니다.');
+                });
+            }, 100); // 탭 전환 후 잠시 대기
+        }
+        
+        // EFFICIENCY 활성화된 전체 시스템 (모든 차트 포함)
+        function downloadEfficiencySystemComplete() {
+            // EFFICIENCY 탭을 활성화
+            switchTab('efficiency', document.querySelectorAll('.tab')[1]);
+            
+            // 잠시 대기 후 전체 패널 캡처
+            setTimeout(() => {
+                const fullSystem = document.querySelector('.integrated-system-panel');
+                
+                html2canvas(fullSystem, {
+                    backgroundColor: null, // 투명 배경
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    logging: false
+                }).then(canvas => {
+                    const croppedCanvas = cropToContent(canvas);
+                    const link = document.createElement('a');
+                    link.download = 'efficiency_system_complete.png';
+                    link.href = croppedCanvas.toDataURL('image/png');
+                    link.click();
+                }).catch(error => {
+                    console.error('EFFICIENCY 시스템 캡처 오류:', error);
+                    alert('캡처 중 오류가 발생했습니다.');
+                });
+            }, 100); // 탭 전환 후 잠시 대기
+        }
+        
+        // 분리된 요소들 다운로드 함수들
+        function downloadNoiseNeedleAndText() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 689;   // 850×0.81
+            tempCanvas.height = 324;  // 400×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // NOISE 게이지의 초침과 텍스트만 그리기
+            drawNoiseGaugeNeedleAndTextOnly(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'noise_gauge_needle_and_text.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadTempColorLines() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 729;   // 900×0.81
+            tempCanvas.height = 527;  // 650×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // TEMP 차트의 컬러라인만 그리기
+            drawTempColorLinesOnly(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'temp_chart_color_lines.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadEfficiencyColorLines() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 729;   // 900×0.81
+            tempCanvas.height = 527;  // 650×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // EFFICIENCY 차트의 컬러라인만 그리기
+            drawEfficiencyColorLinesOnly(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'efficiency_chart_color_lines.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 3. NOISE 게이지 배경만 (초침, 텍스트 제외)
+        function drawNoiseGaugeBackground(context) {
+            const canvas = context.canvas;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height - 50;
+            const radius = 189;
+            
+            // 배경 클리어
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 전체 배경 (검은색)
+            context.fillStyle = '#000000';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 메탈릭 외곽 베젤 (3D 효과) - 반원
+            const outerRadius = radius + 35;
+            
+            // 외곽 메탈 링 (하이라이트) - 위쪽 반원
+            const metalGradient1 = context.createLinearGradient(centerX - outerRadius, centerY, centerX + outerRadius, centerY);
+            metalGradient1.addColorStop(0, '#8a8a8a');
+            metalGradient1.addColorStop(0.3, '#b5b5b5');
+            metalGradient1.addColorStop(0.6, '#6a6a6a');
+            metalGradient1.addColorStop(1, '#8a8a8a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius, -Math.PI, 0);
+            context.strokeStyle = metalGradient1;
+            context.lineWidth = 10;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 내부 메탈 링 (그림자) - 위쪽 반원
+            const metalGradient2 = context.createLinearGradient(centerX + outerRadius, centerY, centerX - outerRadius, centerY);
+            metalGradient2.addColorStop(0, '#6a6a6a');
+            metalGradient2.addColorStop(0.3, '#4a4a4a');
+            metalGradient2.addColorStop(0.6, '#8a8a8a');
+            metalGradient2.addColorStop(1, '#6a6a6a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius - 8, -Math.PI, 0);
+            context.strokeStyle = metalGradient2;
+            context.lineWidth = 6;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 게이지 내부 배경 (어두운 반원)
+            const innerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, outerRadius - 15);
+            innerGradient.addColorStop(0, '#1a1a1a');
+            innerGradient.addColorStop(0.8, '#0a0a0a');
+            innerGradient.addColorStop(1, '#000000');
+            
+            context.beginPath();
+            context.moveTo(centerX - outerRadius + 15, centerY);
+            context.arc(centerX, centerY, outerRadius - 15, -Math.PI, 0);
+            context.lineTo(centerX + outerRadius - 15, centerY);
+            context.closePath();
+            context.fillStyle = innerGradient;
+            context.fill();
+            
+            // 메인 트랙 (고급스러운 어두운 색)
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI, 0);
+            context.strokeStyle = '#2a2a2a';
+            context.lineWidth = 13;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 트랙 내부 (더 어두운 색)
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI, 0);
+            context.strokeStyle = '#1a1a1a';
+            context.lineWidth = 10;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // dB 눈금 그리기 (0dB ~ 100dB, 10dB 간격)
+            const dbRange = 100;
+            const angleRange = Math.PI;
+            
+            for (let db = 0; db <= 100; db += 10) {
+                const angle = -Math.PI + (db / dbRange) * angleRange;
+                
+                // 주요 눈금선
+                const innerR = radius - 12;
+                const outerR = radius + 12;
+                
+                const x1 = centerX + Math.cos(angle) * innerR;
+                const y1 = centerY + Math.sin(angle) * innerR;
+                const x2 = centerX + Math.cos(angle) * outerR;
+                const y2 = centerY + Math.sin(angle) * outerR;
+                
+                // 눈금 그림자 효과
+                context.beginPath();
+                context.moveTo(x1 + 1, y1 + 1);
+                context.lineTo(x2 + 1, y2 + 1);
+                context.strokeStyle = '#000';
+                context.lineWidth = 2;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // 메인 눈금
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#ffffff';
+                context.lineWidth = 2;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // dB 숫자 라벨
+                if (db % 20 === 0) {
+                    const textR = radius - 30;
+                    const textX = centerX + Math.cos(angle) * textR;
+                    const textY = centerY + Math.sin(angle) * textR;
+                    
+                    // 텍스트 그림자
+                    context.fillStyle = '#000';
+                    context.font = 'bold 15px "SF Mono", monospace';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'middle';
+                    context.fillText(db.toString(), textX + 1, textY + 1);
+                    
+                    // 메인 텍스트
+                    context.fillStyle = '#e0e0e0';
+                    context.fillText(db.toString(), textX, textY);
+                }
+            }
+            
+            // 5dB 간격 중간 눈금
+            for (let db = 5; db < 100; db += 5) {
+                if (db % 10 === 0) continue;
+                
+                const angle = -Math.PI + (db / dbRange) * angleRange;
+                const innerR = radius - 6;
+                const outerR = radius + 6;
+                
+                const x1 = centerX + Math.cos(angle) * innerR;
+                const y1 = centerY + Math.sin(angle) * innerR;
+                const x2 = centerX + Math.cos(angle) * outerR;
+                const y2 = centerY + Math.sin(angle) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#cccccc';
+                context.lineWidth = 1;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+            
+            // 컬러존 표시 (초록-노랑-빨강)
+            // 초록 구간 (0-50dB)
+            context.beginPath();
+            context.arc(centerX, centerY, radius - 2, -Math.PI, -Math.PI * 0.5);
+            context.strokeStyle = '#00ff00';
+            context.lineWidth = 2;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 노랑 구간 (50-80dB)
+            context.beginPath();
+            context.arc(centerX, centerY, radius - 2, -Math.PI * 0.5, -Math.PI * 0.2);
+            context.strokeStyle = '#ffff00';
+            context.lineWidth = 2;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 빨강 구간 (80-100dB)
+            context.beginPath();
+            context.arc(centerX, centerY, radius - 2, -Math.PI * 0.2, 0);
+            context.strokeStyle = '#ff0000';
+            context.lineWidth = 2;
+            context.lineCap = 'butt';
+            context.stroke();
+        }
+        
+        // NOISE 게이지 배경 + 데시벨 박스 (텍스트 제외)
+        function drawNoiseGaugeBackgroundWithBox(context) {
+            const canvas = context.canvas;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height - 50;
+            const radius = 189;
+            
+            // 기본 배경 그리기 (기존 함수 호출)
+            drawNoiseGaugeBackground(context);
+            
+            // 중심 데시벨 박스 (LCD 스타일, 텍스트 제외)
+            const centerBoxW = 140;  // 70 × 2
+            const centerBoxH = 60;   // 30 × 2
+            
+            // 박스 프레임 (3D 베젤 효과)
+            const frameGradient = context.createLinearGradient(
+                centerX - centerBoxW/2, centerY - centerBoxH/2, 
+                centerX + centerBoxW/2, centerY + centerBoxH/2
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(centerX - centerBoxW/2 - 2, centerY - centerBoxH/2 - 2, centerBoxW + 4, centerBoxH + 4, 4);
+            context.fill();
+            
+            // 박스 배경 (LCD 스타일)
+            const boxGradient = context.createLinearGradient(
+                centerX, centerY - centerBoxH/2, 
+                centerX, centerY + centerBoxH/2
+            );
+            boxGradient.addColorStop(0, '#0a0a0a');
+            boxGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = boxGradient;
+            context.beginPath();
+            context.roundRect(centerX - centerBoxW/2, centerY - centerBoxH/2, centerBoxW, centerBoxH, 3);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < centerBoxH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.03)';
+                context.fillRect(centerX - centerBoxW/2, centerY - centerBoxH/2 + i, centerBoxW, 1);
+            }
+        }
+        
+        // 6. NOISE 게이지 배경만 (초침, 텍스트 제외하지만 데시벨 박스는 포함)
+        function downloadNoiseGaugeBackground() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 648;   // 800×0.81
+            tempCanvas.height = 284;  // 350×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawNoiseGaugeBackgroundWithBox(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = '6_noise_gauge_background.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 4. NOISE 초침만 다운로드
+        function drawNoiseNeedleOnly(context) {
+            const canvas = context.canvas;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height - 50;
+            const radius = 189;
+            const currentDB = 0; // 초기값 0으로 설정
+            const dbRange = 100;
+            const angleRange = Math.PI;
+            
+            // 투명 배경
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 바늘 (현재 dB 값 표시)
+            const needleAngle = -Math.PI + (currentDB / dbRange) * angleRange;
+            const needleLength = radius - 8;
+            const needleEndX = centerX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = centerY + Math.sin(needleAngle) * needleLength;
+            
+            // 바늘 그라데이션
+            const needleGradient = context.createLinearGradient(centerX, centerY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff4444');
+            needleGradient.addColorStop(0.5, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            // 바늘 몸체
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            context.lineTo(needleEndX, needleEndY);
+            context.strokeStyle = needleGradient;
+            context.lineWidth = 2;
+            context.lineCap = 'round';
+            context.stroke();
+            
+            // 바늘 끝 (삼각형)
+            const arrowSize = 6;
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.3) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.3) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.3) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.3) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = '#cc0000';
+            context.fill();
+            
+            // 중심 데시벨 박스 (LCD 스타일)
+            const centerBoxW = 140;  // 70 × 2
+            const centerBoxH = 60;   // 30 × 2
+            
+            // 박스 프레임 (3D 베젤 효과)
+            const frameGradient = context.createLinearGradient(
+                centerX - centerBoxW/2, centerY - centerBoxH/2, 
+                centerX + centerBoxW/2, centerY + centerBoxH/2
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(centerX - centerBoxW/2 - 2, centerY - centerBoxH/2 - 2, centerBoxW + 4, centerBoxH + 4, 4);
+            context.fill();
+            
+            // 박스 배경 (LCD 스타일)
+            const boxGradient = context.createLinearGradient(
+                centerX, centerY - centerBoxH/2, 
+                centerX, centerY + centerBoxH/2
+            );
+            boxGradient.addColorStop(0, '#0a0a0a');
+            boxGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = boxGradient;
+            context.beginPath();
+            context.roundRect(centerX - centerBoxW/2, centerY - centerBoxH/2, centerBoxW, centerBoxH, 3);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < centerBoxH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.03)';
+                context.fillRect(centerX - centerBoxW/2, centerY - centerBoxH/2 + i, centerBoxW, 1);
+            }
+            
+            // 중심 값 표시 (녹색 LCD 스타일)
+            context.fillStyle = '#00ff00';
+            context.font = 'bold 15px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            
+            // 글로우 효과
+            context.shadowColor = '#00ff00';
+            context.shadowBlur = 6;
+            context.fillText(currentDB + 'dB', centerX, centerY);
+            
+            // 그림자 제거
+            context.shadowBlur = 0;
+        }
+        
+        // 7. 초침만 다운로드 (정확히 초침만, LCD 박스 제외)
+        function downloadNoiseNeedleOnly() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 648;   // 800×0.81
+            tempCanvas.height = 284;  // 350×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawPureNeedleOnly(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = '7_needle_only.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 정확히 초침만 그리는 함수 (LCD 박스 제외)
+        function drawPureNeedleOnly(context) {
+            const canvas = context.canvas;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height - 50;
+            const radius = 189;
+            const currentDB = 0; // 초기값 0으로 설정
+            const dbRange = 100;
+            const angleRange = Math.PI;
+            
+            // 투명 배경
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 바늘 (현재 dB 값 표시)
+            const needleAngle = -Math.PI + (currentDB / dbRange) * angleRange;
+            const needleLength = radius - 8;
+            const needleEndX = centerX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = centerY + Math.sin(needleAngle) * needleLength;
+            
+            // 바늘 그라데이션
+            const needleGradient = context.createLinearGradient(centerX, centerY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff4444');
+            needleGradient.addColorStop(0.5, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            // 바늘 몸체
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            context.lineTo(needleEndX, needleEndY);
+            context.strokeStyle = needleGradient;
+            context.lineWidth = 2;
+            context.lineCap = 'round';
+            context.stroke();
+            
+            // 바늘 끝 (삼각형)
+            const arrowSize = 6;
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.3) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.3) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.3) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.3) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = '#cc0000';
+            context.fill();
+        }
+        
+        // TEMP 차트 + 타이틀 다운로드
+        function downloadTempChartWithTitle() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 648;   // 800×0.81
+            tempCanvas.height = 365;  // 450×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 전체 배경
+            tempCtx.fillStyle = '#000000';
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // 메인 프레임
+            tempCtx.strokeStyle = '#666666';
+            tempCtx.lineWidth = 2;
+            tempCtx.beginPath();
+            tempCtx.rect(10, 10, tempCanvas.width - 30, tempCanvas.height - 20);
+            tempCtx.closePath();
+            tempCtx.stroke();
+            
+            // Temperature 타이틀 제거됨
+            
+            // 차트 영역 설정 (Y축을 아래로 이동)
+            const chartArea = {
+                left: 65,
+                top: 81,
+                right: 810,
+                bottom: 421,
+                width: 745,
+                height: 340
+            };
+            
+            // TEMP 상단 수치 표시 제거됨
+            const barWidth = chartArea.width / 7;
+            
+            // 컬러 라인들 제거 (눈금 없는 버전)
+            
+            // 세로 격자선들
+            tempCtx.strokeStyle = '#333333';
+            tempCtx.lineWidth = 1;
+            for (let i = 0; i <= 7; i++) {
+                const x = chartArea.left + i * barWidth;
+                tempCtx.beginPath();
+                tempCtx.moveTo(x, chartArea.top);
+                tempCtx.lineTo(x, chartArea.bottom);
+                tempCtx.stroke();
+            }
+            
+            // 하단 온도 센서 라벨
+            const tempLabels = ['BATT', 'MOT1', 'MOT2', 'MOT3', 'MOT4', 'INTV', 'CONV'];
+            tempCtx.fillStyle = '#ffffff';
+            tempCtx.font = '15px "SF Mono", monospace';
+            tempLabels.forEach((label, i) => {
+                const x = chartArea.left + (i + 0.5) * barWidth;
+                tempCtx.fillText(label, x, chartArea.bottom + 20);
+            });
+            
+            // 왼쪽 Y축 온도 스케일
+            tempCtx.fillStyle = '#cccccc';
+            tempCtx.font = '15px "SF Mono", monospace';
+            tempCtx.textAlign = 'right';
+            const tempSteps = 7;
+            for (let i = 0; i <= tempSteps; i++) {
+                const temp = -20 + (i * 20);
+                const y = chartArea.bottom - (i / tempSteps) * chartArea.height;
+                tempCtx.fillText(temp + '°', chartArea.left - 10, y + 4);
+                
+                // 격자선
+                tempCtx.strokeStyle = '#333333';
+                tempCtx.lineWidth = 1;
+                tempCtx.beginPath();
+                tempCtx.moveTo(chartArea.left, y);
+                tempCtx.lineTo(chartArea.right, y);
+                tempCtx.stroke();
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'temp_chart_with_title.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // EFFICIENCY 차트 + 타이틀 다운로드
+        function downloadEfficiencyChartWithTitle() {
+            const effCanvas = document.createElement('canvas');
+            effCanvas.width = 800;   // 650에서 축소
+            effCanvas.height = 450;  // 350에서 축소
+            const effCtx = effCanvas.getContext('2d');
+            
+            // 전체 배경
+            effCtx.fillStyle = '#000000';
+            effCtx.fillRect(0, 0, effCanvas.width, effCanvas.height);
+            
+            // 메인 프레임
+            effCtx.strokeStyle = '#666666';
+            effCtx.lineWidth = 2;
+            effCtx.beginPath();
+            effCtx.rect(10, 10, effCanvas.width - 30, effCanvas.height - 20);
+            effCtx.closePath();
+            effCtx.stroke();
+            
+            // Efficiency 타이틀 제거됨
+            
+            // 차트 영역 설정
+            const chartArea = {
+                left: 65,
+                top: 81,
+                right: 810,
+                bottom: 421,
+                width: 745,
+                height: 340
+            };
+            
+            // 상단 효율성 수치 표시 제거됨
+            const barWidth = chartArea.width / 5;
+            
+            // 컬러 라인들 제거 (눈금 없는 버전)
+            
+            // 세로 격자선들
+            effCtx.strokeStyle = '#333333';
+            effCtx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const x = chartArea.left + i * barWidth;
+                effCtx.beginPath();
+                effCtx.moveTo(x, chartArea.top);
+                effCtx.lineTo(x, chartArea.bottom);
+                effCtx.stroke();
+            }
+            
+            // 하단 효율성 센서 라벨
+            const efficiencyLabels = ['BATT', 'MOT1', 'MOT2', 'MOT3', 'MOT4'];
+            effCtx.fillStyle = '#ffffff';
+            effCtx.font = '15px "SF Mono", monospace';
+            efficiencyLabels.forEach((label, i) => {
+                const x = chartArea.left + (i + 0.5) * barWidth;
+                effCtx.fillText(label, x, chartArea.bottom + 20);
+            });
+            
+            // 왼쪽 Y축 효율성 스케일
+            effCtx.fillStyle = '#cccccc';
+            effCtx.font = '15px "SF Mono", monospace';
+            effCtx.textAlign = 'right';
+            const effSteps = 10;
+            for (let i = 0; i <= effSteps; i++) {
+                const eff = i * 10;
+                const y = chartArea.bottom - (i / effSteps) * chartArea.height;
+                effCtx.fillText(eff + '%', chartArea.left - 10, y + 4);
+                
+                // 격자선
+                effCtx.strokeStyle = '#333333';
+                effCtx.lineWidth = 1;
+                effCtx.beginPath();
+                effCtx.moveTo(chartArea.left, y);
+                effCtx.lineTo(chartArea.right, y);
+                effCtx.stroke();
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'efficiency_chart_with_title.png';
+            link.href = effCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // TEMP 컬러 눈금만 다운로드
+        function downloadTempColorLines() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 648;   // 800×0.81
+            tempCanvas.height = 365;  // 450×0.81
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 투명 배경
+            tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // 차트 영역 설정
+            const chartArea = {
+                left: 65,
+                top: 81,
+                right: 810,
+                bottom: 421,
+                width: 745,
+                height: 340
+            };
+            
+            // 빨간색 라인 (100°C)
+            const redTempY = chartArea.bottom - ((100 + 20) / 140) * chartArea.height;
+            tempCtx.strokeStyle = '#ff0000';
+            tempCtx.lineWidth = 2;
+            tempCtx.beginPath();
+            tempCtx.moveTo(chartArea.left, redTempY);
+            tempCtx.lineTo(chartArea.right, redTempY);
+            tempCtx.stroke();
+            
+            // 노란색 라인 (80°C)
+            const yellowTempY = chartArea.bottom - ((80 + 20) / 140) * chartArea.height;
+            tempCtx.strokeStyle = '#ffff00';
+            tempCtx.lineWidth = 2;
+            tempCtx.beginPath();
+            tempCtx.moveTo(chartArea.left, yellowTempY);
+            tempCtx.lineTo(chartArea.right, yellowTempY);
+            tempCtx.stroke();
+            
+            // 녹색 라인 (40°C)
+            const greenTempY = chartArea.bottom - ((40 + 20) / 140) * chartArea.height;
+            tempCtx.strokeStyle = '#00ff00';
+            tempCtx.lineWidth = 2;
+            tempCtx.beginPath();
+            tempCtx.moveTo(chartArea.left, greenTempY);
+            tempCtx.lineTo(chartArea.right, greenTempY);
+            tempCtx.stroke();
+            
+            const link = document.createElement('a');
+            link.download = 'temp_color_lines.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // EFFICIENCY 컬러 눈금만 다운로드
+        function downloadEfficiencyColorLines() {
+            const effCanvas = document.createElement('canvas');
+            effCanvas.width = 800;   // 650에서 축소
+            effCanvas.height = 450;  // 350에서 축소
+            const effCtx = effCanvas.getContext('2d');
+            
+            // 투명 배경
+            effCtx.clearRect(0, 0, effCanvas.width, effCanvas.height);
+            
+            // 차트 영역 설정
+            const chartArea = {
+                left: 65,
+                top: 81,
+                right: 810,
+                bottom: 421,
+                width: 745,
+                height: 340
+            };
+            
+            // 빨간색 라인 (30%)
+            const redEffY = chartArea.bottom - (30 / 100) * chartArea.height;
+            effCtx.strokeStyle = '#ff0000';
+            effCtx.lineWidth = 2;
+            effCtx.beginPath();
+            effCtx.moveTo(chartArea.left, redEffY);
+            effCtx.lineTo(chartArea.right, redEffY);
+            effCtx.stroke();
+            
+            // 노란색 라인 (70%)
+            const yellowEffY = chartArea.bottom - (70 / 100) * chartArea.height;
+            effCtx.strokeStyle = '#ffff00';
+            effCtx.lineWidth = 2;
+            effCtx.beginPath();
+            effCtx.moveTo(chartArea.left, yellowEffY);
+            effCtx.lineTo(chartArea.right, yellowEffY);
+            effCtx.stroke();
+            
+            // 녹색 라인 (90%)
+            const greenEffY = chartArea.bottom - (90 / 100) * chartArea.height;
+            effCtx.strokeStyle = '#00ff00';
+            effCtx.lineWidth = 2;
+            effCtx.beginPath();
+            effCtx.moveTo(chartArea.left, greenEffY);
+            effCtx.lineTo(chartArea.right, greenEffY);
+            effCtx.stroke();
+            
+            const link = document.createElement('a');
+            link.download = 'efficiency_color_lines.png';
+            link.href = effCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 분리된 요소들만 그리는 함수들
+        function drawNoiseGaugeNeedleAndTextOnly(context) {
+            const canvas = context.canvas;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height - 50;
+            const radius = 243;
+            const currentDB = 0; // 초기값 0으로 설정 // 현재 dB 값
+            
+            // 투명 배경
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 고급스러운 테이퍼 바늘 (현재 dB 값 표시) - 위쪽 반원 기준
+            const needleAngle = -Math.PI + (currentDB / 100) * Math.PI;
+            const needleLength = radius - 15;
+            const needleEndX = centerX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = centerY + Math.sin(needleAngle) * needleLength;
+            
+            // 바늘 테이퍼 효과
+            const segments = 30;
+            const startWidth = 8;
+            const endWidth = 1;
+            const needleStartRadius = 5;
+            
+            // 바늘 그라데이션
+            const needleGradient = context.createLinearGradient(centerX, centerY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff4444');
+            needleGradient.addColorStop(0.5, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            // 테이퍼 바늘 몸체 그리기
+            context.beginPath();
+            
+            for (let i = 0; i <= segments; i++) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    context.moveTo(x1, y1);
+                } else {
+                    context.lineTo(x1, y1);
+                }
+            }
+            
+            for (let i = segments; i >= 0; i--) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                context.lineTo(x2, y2);
+            }
+            
+            context.closePath();
+            context.fillStyle = needleGradient;
+            context.fill();
+            
+            // 바늘 끝 (뾰족한 삼각형)
+            const arrowSize = 8;
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.2) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.2) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = '#cc0000';
+            context.fill();
+            
+            // 고급스러운 중심점 (방사형 그라데이션)
+            const centerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, 10);
+            centerGradient.addColorStop(0, '#ff6666');
+            centerGradient.addColorStop(0.7, '#ff0000');
+            centerGradient.addColorStop(1, '#cc0000');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, 10, 0, 2 * Math.PI);
+            context.fillStyle = centerGradient;
+            context.fill();
+            
+            // 중심점 하이라이트
+            context.beginPath();
+            context.arc(centerX - 2, centerY - 2, 4, 0, 2 * Math.PI);
+            context.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            context.fill();
+            
+            // 현재 값 텍스트 표시 (고급 스타일)
+            // 텍스트 그림자
+            context.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            context.font = 'bold 15px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.fillText(currentDB + ' dB', centerX + 2, centerY + 102);
+            
+            // 메인 텍스트 (글로우 효과)
+            context.shadowColor = '#ffffff';
+            context.shadowBlur = 8;
+            context.fillStyle = '#ffffff';
+            context.fillText(currentDB + ' dB', centerX, centerY + 100);
+            
+            // 그림자 제거
+            context.shadowBlur = 0;
+        }
+        
+        function drawTempColorLinesOnly(context) {
+            const canvas = context.canvas;
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 차트 영역 설정 (main chart와 동일)
+            const chartArea = {
+                left: 49,
+                top: 65, 
+                right: 551,
+                bottom: 373,
+                width: 502,
+                height: 308
+            };
+            
+            // 빨간색 라인 (위험 구간) - 100°C
+            const redTempY = chartArea.bottom - ((100 + 20) / 140) * chartArea.height;
+            context.strokeStyle = '#ff0000';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(chartArea.left, redTempY);
+            context.lineTo(chartArea.right, redTempY);
+            context.stroke();
+            
+            // 노란색 라인 (경고 구간) - 80°C
+            const yellowTempY = chartArea.bottom - ((80 + 20) / 140) * chartArea.height;
+            context.strokeStyle = '#ffff00';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(chartArea.left, yellowTempY);
+            context.lineTo(chartArea.right, yellowTempY);
+            context.stroke();
+            
+            // 녹색 라인 (정상 구간) - 40°C
+            const greenTempY = chartArea.bottom - ((40 + 20) / 140) * chartArea.height;
+            context.strokeStyle = '#00ff00';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(chartArea.left, greenTempY);
+            context.lineTo(chartArea.right, greenTempY);
+            context.stroke();
+        }
+        
+        function drawEfficiencyColorLinesOnly(context) {
+            const canvas = context.canvas;
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 차트 영역 설정 (main chart와 동일) 
+            const chartArea = {
+                left: 49,
+                top: 65,
+                right: 551, 
+                bottom: 373,
+                width: 502,
+                height: 308
+            };
+            
+            // 빨간색 라인 (낮은 효율) - 30%
+            const redEffY = chartArea.bottom - (30 / 100) * chartArea.height;
+            context.strokeStyle = '#ff0000';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(chartArea.left, redEffY);
+            context.lineTo(chartArea.right, redEffY);
+            context.stroke();
+            
+            // 노란색 라인 (보통 효율) - 70%
+            const yellowEffY = chartArea.bottom - (70 / 100) * chartArea.height;
+            context.strokeStyle = '#ffff00';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(chartArea.left, yellowEffY);
+            context.lineTo(chartArea.right, yellowEffY);
+            context.stroke();
+            
+            // 녹색 라인 (높은 효율) - 90%
+            const greenEffY = chartArea.bottom - (90 / 100) * chartArea.height;
+            context.strokeStyle = '#00ff00';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.moveTo(chartArea.left, greenEffY);
+            context.lineTo(chartArea.right, greenEffY);
+            context.stroke();
+        }
+        
+        // 초기 차트 그리기
+        drawTempChart();
+        drawEfficiencyChart();
+        
+        // NOISE 게이지 그리기
+        console.log('NOISE 게이지 초기화 시작');
+        const noiseCanvas = document.getElementById('noiseCanvas');
+        console.log('noiseCanvas:', noiseCanvas);
+        
+        if (noiseCanvas) {
+            const noiseCtx = noiseCanvas.getContext('2d');
+            console.log('noiseCtx:', noiseCtx);
+            drawNoiseGauge(noiseCtx, 'noiseCanvas');
+            console.log('drawNoiseGauge 호출 완료');
+        } else {
+            console.error('noiseCanvas 요소를 찾을 수 없습니다!');
+        }
+    </script>
+</body>
+</html>

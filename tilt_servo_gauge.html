@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tilt Servo 게이지 - 레이어 분리 다운로드</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .download-btn.tertiary {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .download-btn.tertiary:hover {
+            background: linear-gradient(135deg, #e55527, #cc4722);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+        
+        .specs {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            color: #ccc;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 13px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">Tilt Servo 게이지 - 레이어 분리 다운로드</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">90도 쿼터 서클 게이지 - 요소별 분리 다운로드 가능</p>
+        
+        <div class="canvas-container">
+            <canvas id="mainCanvas" width="600" height="600"></canvas>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">통합 표시:</span> 모든 요소가 하나의 캔버스에 표시<br>
+            <span class="highlight">분리 다운로드:</span> 베이스(+각도상자), 눈금, 초침을 각각 분리하여 다운로드</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadBase()">🎯 베이스만 다운로드</button>
+            <button class="download-btn secondary" onclick="downloadTicks()">📏 눈금만 다운로드</button>
+            <button class="download-btn tertiary" onclick="downloadNeedle()">🎯 초침만 다운로드 (12시 방향)</button>
+            <button class="download-btn" onclick="downloadCombined()">🔄 전체 다운로드</button>
+        </div>
+        
+        <div class="specs">
+            <strong style="color: #00ff88;">📋 레이어별 구성 요소:</strong><br><br>
+            
+            <div class="section-title">🎯 베이스 레이어</div>
+            <span class="highlight">• 메탈릭 베젤:</span> 3D 효과 외곽 프레임<br>
+            <span class="highlight">• 트랙:</span> 어두운 쿼터 서클<br>
+            <span class="highlight">• 각도상자:</span> LCD 스타일 디스플레이<br><br>
+            
+            <div class="section-title">📏 눈금 레이어</div>
+            <span class="highlight">• 주요 눈금:</span> 0°, 30°, 60°, 90° (그림자 효과)<br>
+            <span class="highlight">• 중간 눈금:</span> 10도 간격<br>
+            <span class="highlight">• 작은 눈금:</span> 5도 간격<br>
+            <span class="highlight">• 미세 눈금:</span> 1도 간격<br><br>
+            
+            <div class="section-title">🎯 초침 레이어</div>
+            <span class="highlight">• 바늘:</span> 그라데이션 효과<br>
+            <span class="highlight">• 화살표:</span> 끝부분 삼각형<br>
+            <span class="highlight">• 중심점:</span> 방사형 그라데이션
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 게이지 설정 (90도 쿼터 서클)
+        const centerX = 100;
+        const centerY = 500;
+        const radius = 350;
+        const thickness = 25;
+        const currentValue = 0; // 현재 각도값
+        
+        // 전체 게이지 그리기
+        function drawCompleteGauge() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 베이스 레이어
+            drawBase(ctx);
+            // 눈금 레이어
+            drawTicks(ctx);
+            // 제목 레이어
+            drawTitle(ctx);
+            // 디스플레이 레이어
+            drawDisplay(ctx);
+            // 초침 레이어 (제일 위)
+            drawNeedle(ctx);
+        }
+        
+        // 베이스 레이어 (배경 + 트랙 + 인디케이터)
+        function drawBase(context) {
+            // 배경 제거 - 투명해야 함
+            
+            // 메탈릭 외곽 베젤 (3D 효과) - 90도 쿼터만
+            const outerRadius = radius + 30; // 더 가깝게
+            
+            
+            // 외곽 메탈 링 (하이라이트) - 쿼터 서클
+            const metalGradient1 = context.createLinearGradient(centerX, centerY - outerRadius, centerX + outerRadius, centerY);
+            metalGradient1.addColorStop(0, '#a5a5a5');
+            metalGradient1.addColorStop(0.2, '#d0d0d0');
+            metalGradient1.addColorStop(0.4, '#b5b5b5');
+            metalGradient1.addColorStop(0.6, '#8a8a8a');
+            metalGradient1.addColorStop(0.8, '#6a6a6a');
+            metalGradient1.addColorStop(1, '#4a4a4a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius, -Math.PI/2, 0);
+            context.strokeStyle = metalGradient1;
+            context.lineWidth = 25;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 베젤 미세 스크래치 효과 (리얼리즘)
+            for (let i = 0; i < 15; i++) {
+                const scratchAngle = -Math.PI/2 + (Math.random() * Math.PI/2);
+                const scratchRadius = outerRadius - 5 + (Math.random() * 10);
+                const scratchLength = 3 + Math.random() * 4;
+                
+                const startX = centerX + Math.cos(scratchAngle) * scratchRadius;
+                const startY = centerY + Math.sin(scratchAngle) * scratchRadius;
+                const endX = startX + Math.cos(scratchAngle + Math.PI/2) * scratchLength;
+                const endY = startY + Math.sin(scratchAngle + Math.PI/2) * scratchLength;
+                
+                context.beginPath();
+                context.moveTo(startX, startY);
+                context.lineTo(endX, endY);
+                context.strokeStyle = `rgba(255, 255, 255, ${0.1 + Math.random() * 0.2})`;
+                context.lineWidth = 0.5 + Math.random() * 0.5;
+                context.lineCap = 'round';
+                context.stroke();
+            }
+            
+            // 내부 메탈 링 (그림자) - 쿼터 서클, 더 가깝게
+            const metalGradient2 = context.createLinearGradient(centerX + outerRadius, centerY, centerX, centerY - outerRadius);
+            metalGradient2.addColorStop(0, '#7a7a7a');
+            metalGradient2.addColorStop(0.2, '#5a5a5a');
+            metalGradient2.addColorStop(0.5, '#4a4a4a');
+            metalGradient2.addColorStop(0.8, '#6a6a6a');
+            metalGradient2.addColorStop(1, '#5a5a5a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius - 15, -Math.PI/2, 0);
+            context.strokeStyle = metalGradient2;
+            context.lineWidth = 15;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 계기판 내부 배경 (어두운 쿼터 서클) - 베젤과 더 가깝게
+            const innerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, outerRadius - 20);
+            innerGradient.addColorStop(0, '#1a1a1a');
+            innerGradient.addColorStop(0.8, '#0a0a0a');
+            innerGradient.addColorStop(1, '#000000');
+            
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            context.arc(centerX, centerY, outerRadius - 20, -Math.PI/2, 0);
+            context.lineTo(centerX, centerY);
+            context.closePath();
+            context.fillStyle = innerGradient;
+            context.fill();
+            
+            // 유리커버 반사 효과 (곡면 반사) - 베젤과 더 가깝게
+            const glassGradient = context.createLinearGradient(centerX - 100, centerY - 150, centerX + 200, centerY + 100);
+            glassGradient.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+            glassGradient.addColorStop(0.3, 'rgba(255, 255, 255, 0.08)');
+            glassGradient.addColorStop(0.6, 'rgba(255, 255, 255, 0.02)');
+            glassGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            context.arc(centerX, centerY, outerRadius - 20, -Math.PI/2, 0);
+            context.lineTo(centerX, centerY);
+            context.closePath();
+            context.fillStyle = glassGradient;
+            context.fill();
+            
+            // 메인 트랙 (고급스러운 어두운 색) - 오른쪽 위 1/4 구간
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI/2, 0);
+            context.strokeStyle = '#2a2a2a';
+            context.lineWidth = thickness + 4;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 트랙 내부 (더 어두운 색)
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI/2, 0);
+            context.strokeStyle = '#1a1a1a';
+            context.lineWidth = thickness;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 폐도형 그리기 (초침위치 ~ 90도 범위)
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            // 0도 위치로 선 그리기
+            const startX = centerX + Math.cos(-Math.PI/2) * radius;
+            const startY = centerY + Math.sin(-Math.PI/2) * radius;
+            context.lineTo(startX, startY);
+            // 호 그리기 (0도부터 90도까지)
+            context.arc(centerX, centerY, radius, -Math.PI/2, 0);
+            // 90도 위치에서 중심으로 선 그리기
+            context.lineTo(centerX, centerY);
+            context.closePath();
+            context.strokeStyle = '#4a5568';
+            context.lineWidth = 6;
+            context.stroke();
+            
+        }
+        
+        // 눈금 레이어 (항공기 스타일)
+        function drawTicks(context) {
+            // 주요 눈금 (0, 30, 60, 90) - 오른쪽 위 1/4 구간
+            const majorAngles = [0, 30, 60, 90];
+            majorAngles.forEach(angle => {
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                
+                // 주요 눈금선 (더 굵고 밝게)
+                const innerR = radius - thickness/2 - 20;
+                const outerR = radius - thickness/2 + 20;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                // 눈금 그림자 효과
+                context.beginPath();
+                context.moveTo(x1 + 1, y1 + 1);
+                context.lineTo(x2 + 1, y2 + 1);
+                context.strokeStyle = '#000';
+                context.lineWidth = 6;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // 메인 눈금
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#ffffff';
+                context.lineWidth = 5;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // 숫자 라벨 (항공기 스타일 폰트)
+                const textR = radius - 60;
+                let textX = centerX + Math.cos(radian) * textR;
+                let textY = centerY + Math.sin(radian) * textR;
+                
+                // 0도는 오른쪽으로, 90도는 위쪽으로 살짝 이동
+                if (angle === 0) {
+                    textX += 15; // 오른쪽으로 이동
+                } else if (angle === 90) {
+                    textY -= 15; // 위쪽으로 이동
+                }
+                
+                // 텍스트 각인 효과 (깊이감)
+                context.fillStyle = '#000';
+                context.font = 'bold 30px "SF Mono", monospace';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(angle.toString(), textX + 1.5, textY + 1.5);
+                
+                // 텍스트 하이라이트 (각인된 느낌)
+                context.fillStyle = '#f0f0f0';
+                context.fillText(angle.toString(), textX - 0.5, textY - 0.5);
+                
+                // 메인 텍스트
+                context.fillStyle = '#e0e0e0';
+                context.fillText(angle.toString(), textX, textY);
+            });
+            
+            // 중간 눈금 (10, 20, 40, 50, 70, 80) - 중간 길이
+            for (let angle = 10; angle < 90; angle += 10) {
+                if (majorAngles.includes(angle)) continue;
+                
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                const innerR = radius - thickness/2 - 12;
+                const outerR = radius - thickness/2 + 12;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#cccccc';
+                context.lineWidth = 3;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+            
+            // 작은 눈금 (5도 간격) - 짧은 길이
+            for (let angle = 5; angle < 90; angle += 5) {
+                if (angle % 10 === 0) continue;
+                
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                const innerR = radius - thickness/2 - 8;
+                const outerR = radius - thickness/2 + 8;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#999999';
+                context.lineWidth = 2;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+            
+            // 1도 간격 미세 눈금 (항공기 계기판 스타일)
+            for (let angle = 1; angle < 90; angle += 1) {
+                if (angle % 5 === 0) continue;
+                
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                const innerR = radius - thickness/2 - 4;
+                const outerR = radius - thickness/2 + 4;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#666666';
+                context.lineWidth = 1;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+        }
+        
+        // 제목 레이어 (항공기 스타일)
+        function drawTitle(context) {
+            // 제목 그림자
+            context.fillStyle = '#000';
+            context.font = 'bold 20px "SF Mono", monospace';
+            context.textAlign = 'left';
+            context.textBaseline = 'middle';
+            context.fillText('TILT SERVO 1', 151, 51);
+            
+            // 메인 제목
+            context.fillStyle = '#ffffff';
+            context.fillText('TILT SERVO 1', 150, 50);
+            
+            // 서브 라벨
+            context.fillStyle = '#aaaaaa';
+            context.font = '10px "SF Mono", monospace';
+            context.fillText('DEGREES', 150, 65);
+        }
+        
+        // 디스플레이 레이어 (항공기 스타일)
+        function drawDisplay(context) {
+            const displayX = 220;
+            const displayY = 360;
+            const displayW = 90;
+            const displayH = 45;
+            
+            // 디스플레이 프레임 (3D 베젤 효과)
+            const frameGradient = context.createLinearGradient(displayX, displayY, displayX + displayW, displayY + displayH);
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(displayX - 3, displayY - 3, displayW + 6, displayH + 6, 6);
+            context.fill();
+            
+            // 디스플레이 배경 (LCD 스타일)
+            const displayGradient = context.createLinearGradient(displayX, displayY, displayX, displayY + displayH);
+            displayGradient.addColorStop(0, '#0a0a0a');
+            displayGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = displayGradient;
+            context.beginPath();
+            context.roundRect(displayX, displayY, displayW, displayH, 4);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < displayH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.02)';
+                context.fillRect(displayX, displayY + i, displayW, 1);
+            }
+            
+            // 값 표시 (녹색 LCD 스타일)
+            context.fillStyle = '#00ff00';
+            context.font = 'bold 30px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            
+            // 글로우 효과
+            context.shadowColor = '#00ff00';
+            context.shadowBlur = 8;
+            context.fillText(currentValue + '°', displayX + displayW/2 + 8, displayY + displayH/2 + 4);
+            
+            // 그림자 제거
+            context.shadowBlur = 0;
+        }
+        
+        // 베이스용 디스플레이 (텍스트 없는 빈 박스만)
+        function drawDisplayEmpty(context) {
+            const displayX = 220;
+            const displayY = 360;
+            const displayW = 90;
+            const displayH = 45;
+            
+            // 디스플레이 프레임 (3D 베젤 효과)
+            const frameGradient = context.createLinearGradient(displayX, displayY, displayX + displayW, displayY + displayH);
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(displayX - 3, displayY - 3, displayW + 6, displayH + 6, 6);
+            context.fill();
+            
+            // 디스플레이 배경 (LCD 스타일)
+            const displayGradient = context.createLinearGradient(displayX, displayY, displayX, displayY + displayH);
+            displayGradient.addColorStop(0, '#0a0a0a');
+            displayGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = displayGradient;
+            context.beginPath();
+            context.roundRect(displayX, displayY, displayW, displayH, 4);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < displayH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.02)';
+                context.fillRect(displayX, displayY + i, displayW, 1);
+            }
+        }
+        
+        // 초침만 그리기 (레버 없이)
+        function drawNeedleOnly(context) {
+            const needleAngle = -Math.PI/2 + (currentValue / 90) * (Math.PI * 0.5);
+            const needleLength = radius - 25;
+            const needleEndX = centerX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = centerY + Math.sin(needleAngle) * needleLength;
+            
+            // 바늘 (테이퍼 효과)
+            const segments = 30;
+            const startWidth = 8;
+            const endWidth = 1;
+            const needleStartRadius = 5;
+            
+            // 바늘 메인 그라데이션
+            const needleGradient = context.createLinearGradient(centerX, centerY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff5555');
+            needleGradient.addColorStop(0.3, '#ff3333');
+            needleGradient.addColorStop(0.7, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            // 바늘 그림자 (깊이감)
+            context.save();
+            context.translate(1, 1.5);
+            context.beginPath();
+            
+            for (let i = 0; i <= segments; i++) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    context.moveTo(x1, y1);
+                } else {
+                    context.lineTo(x1, y1);
+                }
+            }
+            
+            for (let i = segments; i >= 0; i--) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                context.lineTo(x2, y2);
+            }
+            
+            context.closePath();
+            context.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            context.fill();
+            context.restore();
+            
+            // 테이퍼 바늘 몸체 (메인)
+            context.beginPath();
+            
+            for (let i = 0; i <= segments; i++) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    context.moveTo(x1, y1);
+                } else {
+                    context.lineTo(x1, y1);
+                }
+            }
+            
+            for (let i = segments; i >= 0; i--) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                context.lineTo(x2, y2);
+            }
+            
+            context.closePath();
+            context.fillStyle = needleGradient;
+            context.fill();
+            
+            // 바늘 상단 반사광 (금속 느낌)
+            const reflectionGradient = context.createLinearGradient(
+                centerX, centerY,
+                centerX + Math.cos(needleAngle + Math.PI/2) * 3, centerY + Math.sin(needleAngle + Math.PI/2) * 3
+            );
+            reflectionGradient.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+            reflectionGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            context.beginPath();
+            for (let i = 0; i <= segments; i++) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = (startWidth * (1 - progress) + endWidth * progress) * 0.3;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    context.moveTo(x1, y1);
+                } else {
+                    context.lineTo(x1, y1);
+                }
+            }
+            
+            for (let i = segments; i >= 0; i--) {
+                const progress = i / segments;
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = (startWidth * (1 - progress) + endWidth * progress) * 0.3;
+                
+                const currentX = centerX + Math.cos(needleAngle) * currentDistance;
+                const currentY = centerY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                context.lineTo(x2, y2);
+            }
+            
+            context.closePath();
+            context.fillStyle = reflectionGradient;
+            context.fill();
+            
+            // 바늘 끝 (뾰족한 삼각형)
+            const arrowSize = 8;
+            
+            // 화살표 그림자
+            context.save();
+            context.translate(1, 1.5);
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.2) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.2) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            context.fill();
+            context.restore();
+            
+            // 메인 화살표
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.2) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.2) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = '#cc0000';
+            context.fill();
+        }
+        
+        // 레버만 그리기
+        function drawLever(context) {
+            const leverRadius = 13.5;
+            
+            // 레버 베이스 그림자 (깊이감)
+            context.save();
+            context.translate(0, 2);
+            context.beginPath();
+            context.arc(centerX, centerY, leverRadius + 1, 0, 2 * Math.PI);
+            context.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            context.fill();
+            context.restore();
+            
+            // 레버 그림자/베이스
+            const leverGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, leverRadius);
+            leverGradient.addColorStop(0, '#3a3a3a');
+            leverGradient.addColorStop(0.3, '#2a2a2a');
+            leverGradient.addColorStop(0.7, '#1a1a1a');
+            leverGradient.addColorStop(1, '#0a0a0a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, leverRadius, 0, 2 * Math.PI);
+            context.fillStyle = leverGradient;
+            context.fill();
+            
+            // 레버 상단 반사 하이라이트 (금속 느낌)
+            const highlightGradient = context.createRadialGradient(
+                centerX - 6, centerY - 6, 0, 
+                centerX, centerY, leverRadius * 0.7
+            );
+            highlightGradient.addColorStop(0, 'rgba(255, 255, 255, 0.4)');
+            highlightGradient.addColorStop(0.3, 'rgba(255, 255, 255, 0.2)');
+            highlightGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, leverRadius * 0.7, 0, 2 * Math.PI);
+            context.fillStyle = highlightGradient;
+            context.fill();
+            
+            // 레버 테두리 (입체감)
+            const borderGradient = context.createLinearGradient(
+                centerX - leverRadius, centerY - leverRadius,
+                centerX + leverRadius, centerY + leverRadius
+            );
+            borderGradient.addColorStop(0, '#666666');
+            borderGradient.addColorStop(0.5, '#333333');
+            borderGradient.addColorStop(1, '#555555');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, leverRadius, 0, 2 * Math.PI);
+            context.strokeStyle = borderGradient;
+            context.lineWidth = 2;
+            context.stroke();
+            
+            // 내부 링 (디테일)
+            context.beginPath();
+            context.arc(centerX, centerY, leverRadius * 0.6, 0, 2 * Math.PI);
+            context.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            context.lineWidth = 1;
+            context.stroke();
+            
+            // 중심 작은 원 (레버 중심) - 1.5배 키움
+            const centerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, 4.5);
+            centerGradient.addColorStop(0, '#666666');
+            centerGradient.addColorStop(0.7, '#444444');
+            centerGradient.addColorStop(1, '#222222');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, 4.5, 0, 2 * Math.PI);
+            context.fillStyle = centerGradient;
+            context.fill();
+            
+            // 중심점 하이라이트 - 1.5배 키움
+            context.beginPath();
+            context.arc(centerX - 0.75, centerY - 0.75, 1.5, 0, 2 * Math.PI);
+            context.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            context.fill();
+        }
+        
+        // 초침 레이어 (초침 + 레버, z-order 조정)
+        function drawNeedle(context) {
+            // 1. 초침을 먼저 그리고
+            drawNeedleOnly(context);
+            // 2. 레버를 나중에 그려서 위에 오도록
+            drawLever(context);
+        }
+        
+        // 다운로드 함수들
+        function downloadBase() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawBase(tempCtx);
+            drawDisplayEmpty(tempCtx); // 각도상자 포함 (텍스트 없음)
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_base.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadTicks() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawTicks(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_ticks.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadNeedle() {
+            const tempCanvas = document.createElement('canvas');
+            const dpr = window.devicePixelRatio || 1;
+            
+            // 초침 전용 최적화된 캔버스 크기 
+            const needleSize = 750; // 초침 길이(325) * 2 + 여백
+            tempCanvas.width = needleSize * dpr;
+            tempCanvas.height = needleSize * dpr;
+            tempCanvas.style.width = needleSize + 'px';
+            tempCanvas.style.height = needleSize + 'px';
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCtx.scale(dpr, dpr);
+            
+            // 투명 배경
+            tempCtx.clearRect(0, 0, needleSize, needleSize);
+            
+            // 고화질 렌더링 설정
+            tempCtx.imageSmoothingEnabled = true;
+            tempCtx.imageSmoothingQuality = 'high';
+            
+            // *** 회전 중심점을 이미지 중간에 배치하고 12시 방향으로 설정 ***
+            const tempCenterX = needleSize / 2;  // 이미지 중간
+            const tempCenterY = needleSize / 2;  // 이미지 중간
+            const tempRadius = 350; // HTML과 동일한 크기
+            
+            // *** 12시 방향(위쪽)을 가리키는 초침 ***
+            const needleAngle = -Math.PI / 2;  // 12시 방향 (-90도)
+            const needleLength = tempRadius - 25;
+            const needleEndX = tempCenterX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = tempCenterY + Math.sin(needleAngle) * needleLength;
+            
+            // HTML과 동일한 초침 그리기 코드
+            // 바늘 (테이퍼 효과)
+            const segments = 30;
+            const startWidth = 8;
+            const endWidth = 1;
+            const needleStartRadius = 5;
+            
+            // 바늘 메인 그라데이션
+            const needleGradient = tempCtx.createLinearGradient(tempCenterX, tempCenterY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff5555');
+            needleGradient.addColorStop(0.3, '#ff3333');
+            needleGradient.addColorStop(0.7, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            // 바늘 그림자 (깊이감)
+            tempCtx.save();
+            tempCtx.translate(1, 1.5);
+            tempCtx.beginPath();
+            for (let i = 0; i < segments; i++) {
+                const progress = i / (segments - 1);
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = tempCenterX + Math.cos(needleAngle) * currentDistance;
+                const currentY = tempCenterY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    tempCtx.moveTo(x1, y1);
+                } else {
+                    tempCtx.lineTo(x1, y1);
+                }
+            }
+            for (let i = segments - 1; i >= 0; i--) {
+                const progress = i / (segments - 1);
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = tempCenterX + Math.cos(needleAngle) * currentDistance;
+                const currentY = tempCenterY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                tempCtx.lineTo(x2, y2);
+            }
+            tempCtx.closePath();
+            tempCtx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            tempCtx.fill();
+            tempCtx.restore();
+            
+            // 바늘 메인
+            tempCtx.beginPath();
+            for (let i = 0; i < segments; i++) {
+                const progress = i / (segments - 1);
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = tempCenterX + Math.cos(needleAngle) * currentDistance;
+                const currentY = tempCenterY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    tempCtx.moveTo(x1, y1);
+                } else {
+                    tempCtx.lineTo(x1, y1);
+                }
+            }
+            for (let i = segments - 1; i >= 0; i--) {
+                const progress = i / (segments - 1);
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = startWidth * (1 - progress) + endWidth * progress;
+                
+                const currentX = tempCenterX + Math.cos(needleAngle) * currentDistance;
+                const currentY = tempCenterY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                tempCtx.lineTo(x2, y2);
+            }
+            tempCtx.closePath();
+            tempCtx.fillStyle = needleGradient;
+            tempCtx.fill();
+            
+            // 바늘 상단 반사광 (금속 느낌)
+            const reflectionGradient = tempCtx.createLinearGradient(
+                tempCenterX, tempCenterY,
+                tempCenterX + Math.cos(needleAngle + Math.PI/2) * 3, tempCenterY + Math.sin(needleAngle + Math.PI/2) * 3
+            );
+            reflectionGradient.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
+            reflectionGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            tempCtx.beginPath();
+            for (let i = 0; i < segments; i++) {
+                const progress = i / (segments - 1);
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = (startWidth * (1 - progress) + endWidth * progress) * 0.3;
+                
+                const currentX = tempCenterX + Math.cos(needleAngle) * currentDistance;
+                const currentY = tempCenterY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x1 = currentX + Math.cos(perpAngle) * (currentWidth / 2);
+                const y1 = currentY + Math.sin(perpAngle) * (currentWidth / 2);
+                
+                if (i === 0) {
+                    tempCtx.moveTo(x1, y1);
+                } else {
+                    tempCtx.lineTo(x1, y1);
+                }
+            }
+            for (let i = segments - 1; i >= 0; i--) {
+                const progress = i / (segments - 1);
+                const currentDistance = needleStartRadius + (needleLength - needleStartRadius) * progress;
+                const currentWidth = (startWidth * (1 - progress) + endWidth * progress) * 0.3;
+                
+                const currentX = tempCenterX + Math.cos(needleAngle) * currentDistance;
+                const currentY = tempCenterY + Math.sin(needleAngle) * currentDistance;
+                
+                const perpAngle = needleAngle + Math.PI / 2;
+                const x2 = currentX - Math.cos(perpAngle) * (currentWidth / 2);
+                const y2 = currentY - Math.sin(perpAngle) * (currentWidth / 2);
+                
+                tempCtx.lineTo(x2, y2);
+            }
+            tempCtx.closePath();
+            tempCtx.fillStyle = reflectionGradient;
+            tempCtx.fill();
+            
+            // 화살표 끝부분
+            const arrowSize = 8;
+            
+            // 화살표 그림자
+            tempCtx.save();
+            tempCtx.translate(1, 1.5);
+            tempCtx.beginPath();
+            tempCtx.moveTo(needleEndX, needleEndY);
+            tempCtx.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.2) * arrowSize
+            );
+            tempCtx.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.2) * arrowSize
+            );
+            tempCtx.closePath();
+            tempCtx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            tempCtx.fill();
+            tempCtx.restore();
+            
+            // 화살표 메인
+            tempCtx.beginPath();
+            tempCtx.moveTo(needleEndX, needleEndY);
+            tempCtx.lineTo(
+                needleEndX - Math.cos(needleAngle - 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle - 0.2) * arrowSize
+            );
+            tempCtx.lineTo(
+                needleEndX - Math.cos(needleAngle + 0.2) * arrowSize,
+                needleEndY - Math.sin(needleAngle + 0.2) * arrowSize
+            );
+            tempCtx.closePath();
+            tempCtx.fillStyle = '#cc0000';
+            tempCtx.fill();
+            
+            // 중심점 (레버) - 1.5배 키움
+            const leverRadius = 13.5;
+            
+            // 중심점 그림자
+            tempCtx.save();
+            tempCtx.translate(0, 2);
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX, tempCenterY, leverRadius + 1, 0, 2 * Math.PI);
+            tempCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            tempCtx.fill();
+            tempCtx.restore();
+            
+            // 중심점 메인 그라데이션
+            const leverGradient = tempCtx.createRadialGradient(
+                tempCenterX - 6, tempCenterY - 6, 0,
+                tempCenterX, tempCenterY, leverRadius
+            );
+            leverGradient.addColorStop(0, '#666666');
+            leverGradient.addColorStop(0.3, '#444444');
+            leverGradient.addColorStop(0.7, '#333333');
+            leverGradient.addColorStop(1, '#222222');
+            
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX, tempCenterY, leverRadius, 0, 2 * Math.PI);
+            tempCtx.fillStyle = leverGradient;
+            tempCtx.fill();
+            
+            // 중심점 하이라이트
+            const highlightGradient = tempCtx.createRadialGradient(
+                tempCenterX - 4, tempCenterY - 4, 0,
+                tempCenterX, tempCenterY, leverRadius * 0.7
+            );
+            highlightGradient.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+            highlightGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX, tempCenterY, leverRadius * 0.7, 0, 2 * Math.PI);
+            tempCtx.fillStyle = highlightGradient;
+            tempCtx.fill();
+            
+            // 중심점 테두리
+            const borderGradient = tempCtx.createRadialGradient(
+                tempCenterX, tempCenterY, leverRadius * 0.8,
+                tempCenterX, tempCenterY, leverRadius
+            );
+            borderGradient.addColorStop(0, '#555555');
+            borderGradient.addColorStop(1, '#111111');
+            
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX, tempCenterY, leverRadius, 0, 2 * Math.PI);
+            tempCtx.strokeStyle = borderGradient;
+            tempCtx.lineWidth = 2;
+            tempCtx.stroke();
+            
+            // 내부 링 (디테일)
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX, tempCenterY, leverRadius * 0.6, 0, 2 * Math.PI);
+            tempCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            tempCtx.lineWidth = 1;
+            tempCtx.stroke();
+            
+            // 중심점 (가장 내부) - 1.5배 키움
+            const centerGradient = tempCtx.createRadialGradient(
+                tempCenterX - 1.5, tempCenterY - 1.5, 0,
+                tempCenterX, tempCenterY, 4.5
+            );
+            centerGradient.addColorStop(0, '#888888');
+            centerGradient.addColorStop(1, '#333333');
+            
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX, tempCenterY, 4.5, 0, 2 * Math.PI);
+            tempCtx.fillStyle = centerGradient;
+            tempCtx.fill();
+            
+            // 중심점 하이라이트 - 1.5배 키움
+            tempCtx.beginPath();
+            tempCtx.arc(tempCenterX - 0.75, tempCenterY - 0.75, 1.5, 0, 2 * Math.PI);
+            tempCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            tempCtx.fill();
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_needle_12oclock.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadCombined() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 제목 제외하고 모든 요소 그리기
+            drawBase(tempCtx);
+            drawDisplay(tempCtx);
+            drawTicks(tempCtx);
+            drawNeedle(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_combined.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 초기 그리기
+        drawCompleteGauge();
+    </script>
+</body>
+</html>

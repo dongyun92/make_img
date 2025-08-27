@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSFS 2024 Enhanced UI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, 
+                #4A90E2 0%,    /* 더 현실적인 하늘색 */
+                #F4A460 20%,   /* 구름 오렌지 */
+                #DEB887 40%,   /* 지면 */
+                #654321 70%,   /* 땅 갈색 */
+                #2F1B14 100%   /* 진한 갈색 */
+            );
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow: hidden;
+        }
+
+        /* MSFS 2024 메인 오버레이 컨테이너 */
+        .msfs-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* 좌측 게이지 패널 */
+        .left-gauge-panel {
+            position: absolute;
+            bottom: 60px;
+            left: 30px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .vertical-mini-gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mini-gauge-bar {
+            width: 8px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .mini-gauge-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #00ff88;
+            transition: height 0.5s ease;
+            border-radius: 0 0 3px 3px;
+        }
+
+        .mini-gauge-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 7px;
+            margin-top: 3px;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 우측 EFB (Electronic Flight Bag) 스타일 패널 */
+        .efb-panel {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.95), rgba(10, 10, 10, 0.9));
+            padding: 8px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            min-width: 120px;
+            font-size: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .efb-header {
+            color: #4A90E2;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            text-align: center;
+            border-bottom: 1px solid rgba(74, 144, 226, 0.3);
+            padding-bottom: 2px;
+        }
+
+        .efb-info-line {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Segoe UI', monospace;
+        }
+
+        .efb-info-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .efb-info-value.white { color: #ffffff; }
+        .efb-info-value.yellow { color: #ffcc00; }
+        .efb-info-value.blue { color: #4A90E2; }
+
+        /* 상단 항공기 정보 */
+        .aircraft-info {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.9), rgba(10, 10, 10, 0.8));
+            padding: 4px 6px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            font-size: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Segoe UI', monospace;
+        }
+
+        .aircraft-callsign {
+            color: #ffcc00;
+            font-weight: bold;
+        }
+
+        .aircraft-type {
+            color: #4A90E2;
+            margin-top: 1px;
+        }
+
+        /* 하단 중앙 미니 HUD */
+        .mini-hud {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .hud-element {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(20, 20, 20, 0.7));
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .hud-value {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .hud-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 8px;
+            margin-top: 1px;
+        }
+
+        /* 애니메이션 효과 */
+        .pulse {
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        /* MSFS 2024 스타일 그라데이션 */
+        .msfs-gradient {
+            background: linear-gradient(135deg, 
+                rgba(74, 144, 226, 0.1), 
+                rgba(0, 255, 136, 0.05)
+            );
+        }
+
+        /* 모던 UI 컴포넌트 */
+        .status-indicator {
+            position: absolute;
+            top: 50%;
+            right: 5px;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00ff88;
+            box-shadow: 0 0 6px rgba(0, 255, 136, 0.6);
+        }
+
+        .status-indicator.warning {
+            background: #ffcc00;
+            box-shadow: 0 0 6px rgba(255, 204, 0, 0.6);
+        }
+
+        .status-indicator.error {
+            background: #ff4444;
+            box-shadow: 0 0 6px rgba(255, 68, 68, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="msfs-overlay">
+        <!-- 항공기 정보 (좌측 상단) -->
+        <div class="aircraft-info">
+            <div class="aircraft-callsign">N123AB</div>
+            <div class="aircraft-type">C172</div>
+        </div>
+
+        <!-- 좌측 미니 게이지들 -->
+        <div class="left-gauge-panel">
+            <div class="vertical-mini-gauge">
+                <div class="mini-gauge-bar">
+                    <div class="mini-gauge-fill pulse" style="height: 75%;" id="fuel"></div>
+                </div>
+                <div class="mini-gauge-label">FUEL</div>
+            </div>
+            
+            <div class="vertical-mini-gauge">
+                <div class="mini-gauge-bar">
+                    <div class="mini-gauge-fill" style="height: 60%;" id="oil"></div>
+                </div>
+                <div class="mini-gauge-label">OIL</div>
+            </div>
+            
+            <div class="vertical-mini-gauge">
+                <div class="mini-gauge-bar">
+                    <div class="mini-gauge-fill" style="height: 85%;" id="eng"></div>
+                </div>
+                <div class="mini-gauge-label">ENG</div>
+            </div>
+            
+            <div class="vertical-mini-gauge">
+                <div class="mini-gauge-bar">
+                    <div class="mini-gauge-fill" style="height: 45%;" id="temp"></div>
+                </div>
+                <div class="mini-gauge-label">TEMP</div>
+            </div>
+        </div>
+
+        <!-- EFB 스타일 정보 패널 (우측 상단) -->
+        <div class="efb-panel msfs-gradient">
+            <div class="efb-header">Electronic Flight Bag</div>
+            <div class="status-indicator"></div>
+            
+            <div class="efb-info-line">
+                <span>SPD:</span>
+                <span class="efb-info-value" id="speed">145 KT</span>
+            </div>
+            <div class="efb-info-line">
+                <span>ALT:</span>
+                <span class="efb-info-value white" id="altitude">8,500 FT</span>
+            </div>
+            <div class="efb-info-line">
+                <span>HDG:</span>
+                <span class="efb-info-value blue" id="heading">270°</span>
+            </div>
+            <div class="efb-info-line">
+                <span>VS:</span>
+                <span class="efb-info-value yellow" id="vertspeed">+500</span>
+            </div>
+            <div class="efb-info-line">
+                <span>FREQ:</span>
+                <span class="efb-info-value white">121.5</span>
+            </div>
+            <div class="efb-info-line">
+                <span>TIME:</span>
+                <span class="efb-info-value" id="time">14:35</span>
+            </div>
+        </div>
+
+        <!-- 하단 중앙 미니 HUD -->
+        <div class="mini-hud">
+            <div class="hud-element">
+                <div class="hud-value" id="hud-speed">145</div>
+                <div class="hud-label">KIAS</div>
+            </div>
+
+            <div class="hud-element">
+                <div class="hud-value" id="hud-altitude">8500</div>
+                <div class="hud-label">FT MSL</div>
+            </div>
+
+            <div class="hud-element">
+                <div class="hud-value" id="hud-heading">270</div>
+                <div class="hud-label">MAG</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MSFS 2024 스타일 데이터 시뮬레이션
+        let flightData = {
+            speed: 145,
+            altitude: 8500,
+            heading: 270,
+            vertSpeed: 500,
+            fuel: 75,
+            oil: 60,
+            engine: 85,
+            temp: 45
+        };
+
+        function updateFlightData() {
+            // 현실적인 변화량으로 조정
+            flightData.speed += (Math.random() - 0.5) * 2;
+            flightData.altitude += (Math.random() - 0.5) * 30;
+            flightData.heading += (Math.random() - 0.5) * 1;
+            flightData.vertSpeed += (Math.random() - 0.5) * 50;
+
+            // 값 제한
+            flightData.speed = Math.max(80, Math.min(200, flightData.speed));
+            flightData.altitude = Math.max(0, Math.min(15000, flightData.altitude));
+            if (flightData.heading < 0) flightData.heading += 360;
+            if (flightData.heading >= 360) flightData.heading -= 360;
+            flightData.vertSpeed = Math.max(-1000, Math.min(1000, flightData.vertSpeed));
+
+            // EFB 패널 업데이트
+            document.getElementById('speed').textContent = Math.round(flightData.speed) + ' KT';
+            document.getElementById('altitude').textContent = Math.round(flightData.altitude).toLocaleString() + ' FT';
+            document.getElementById('heading').textContent = Math.round(flightData.heading) + '°';
+            document.getElementById('vertspeed').textContent = 
+                (flightData.vertSpeed >= 0 ? '+' : '') + Math.round(flightData.vertSpeed);
+
+            // HUD 업데이트
+            document.getElementById('hud-speed').textContent = Math.round(flightData.speed);
+            document.getElementById('hud-altitude').textContent = Math.round(flightData.altitude);
+            document.getElementById('hud-heading').textContent = Math.round(flightData.heading);
+        }
+
+        // 시간 업데이트
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                          now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('time').textContent = timeStr;
+        }
+
+        // 게이지 애니메이션
+        function animateGauges() {
+            const gauges = ['fuel', 'oil', 'eng', 'temp'];
+            
+            gauges.forEach((gaugeId, index) => {
+                setInterval(() => {
+                    const gauge = document.getElementById(gaugeId);
+                    const currentHeight = parseInt(gauge.style.height);
+                    const change = (Math.random() - 0.5) * 5;
+                    const newHeight = Math.max(10, Math.min(95, currentHeight + change));
+                    gauge.style.height = newHeight + '%';
+                    
+                    // 게이지 색상 변경 (낮은 값일 때 경고)
+                    if (newHeight < 30) {
+                        gauge.style.background = '#ff4444';
+                    } else if (newHeight < 50) {
+                        gauge.style.background = '#ffcc00';
+                    } else {
+                        gauge.style.background = '#00ff88';
+                    }
+                }, 2000 + index * 400);
+            });
+        }
+
+        // 상태 표시등 애니메이션
+        function animateStatusIndicators() {
+            const indicators = document.querySelectorAll('.status-indicator');
+            indicators.forEach(indicator => {
+                setInterval(() => {
+                    const random = Math.random();
+                    if (random > 0.9) {
+                        indicator.className = 'status-indicator warning';
+                    } else if (random > 0.97) {
+                        indicator.className = 'status-indicator error';
+                    } else {
+                        indicator.className = 'status-indicator';
+                    }
+                }, 3000);
+            });
+        }
+
+        // 초기화
+        window.addEventListener('load', () => {
+            updateTime();
+            setInterval(updateTime, 60000);
+            setInterval(updateFlightData, 1500);
+            animateGauges();
+            animateStatusIndicators();
+        });
+    </script>
+</body>
+</html>

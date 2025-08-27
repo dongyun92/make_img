@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 기체 영상 프레임 추출기</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 1200px;
+        }
+        
+        .video-container {
+            position: relative;
+            display: inline-block;
+            margin: 20px;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        video {
+            max-width: 800px;
+            max-height: 450px;
+            border-radius: 8px;
+            background: #000;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .control-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .control-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .progress-info {
+            color: #00ff88;
+            font-size: 14px;
+            margin: 10px 0;
+            font-family: 'SF Mono', monospace;
+        }
+        
+        .frames-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+            max-width: 1000px;
+        }
+        
+        .frame-item {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .frame-canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            background: #000;
+            max-width: 200px;
+        }
+        
+        .frame-info {
+            color: #ccc;
+            font-size: 12px;
+            margin-top: 8px;
+            font-family: 'SF Mono', monospace;
+        }
+        
+        .download-frame {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .download-frame:hover {
+            background: linear-gradient(135deg, #e55527, #cc4722);
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 800px;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: left;
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+        
+        .file-input {
+            margin: 20px 0;
+            padding: 10px;
+            background: #2a2a2a;
+            border: 2px dashed #555;
+            border-radius: 8px;
+            color: #ccc;
+        }
+        
+        input[type="file"] {
+            color: #ccc;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 기체 영상 프레임 추출기</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">비디오에서 10개 프레임을 추출하여 항공기 이미지 생성</p>
+        
+        <div class="file-input">
+            <label for="videoFile" style="color: #ccc;">비디오 파일 선택:</label><br>
+            <input type="file" id="videoFile" accept="video/*" onchange="loadVideo(this)">
+        </div>
+        
+        <div class="video-container">
+            <video id="sourceVideo" controls style="display: none;">
+                <!-- 기본 비디오 로드 -->
+            </video>
+            <div id="videoPlaceholder" style="color: #666; padding: 40px;">
+                비디오 파일을 선택하거나 기본 기체영상을 로드하세요
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" onclick="loadDefaultVideo()">🎬 기본 기체영상 로드</button>
+            <button class="control-btn secondary" onclick="extractFrames()">📸 10프레임 추출</button>
+            <button class="control-btn" onclick="downloadAllFrames()">💾 모든 프레임 다운로드</button>
+        </div>
+        
+        <div class="progress-info" id="progressInfo">
+            비디오를 로드하고 "10프레임 추출" 버튼을 클릭하세요
+        </div>
+        
+        <div class="frames-grid" id="framesGrid">
+            <!-- 추출된 프레임들이 여기에 표시됩니다 -->
+        </div>
+        
+        <div class="info">
+            <strong style="color: #00ff88;">✈️ 항공기 프레임 추출 기능:</strong><br><br>
+            
+            <div class="section-title">🎯 추출 방식</div>
+            <span class="highlight">• 균등 간격:</span> 비디오 전체 길이를 10구간으로 나누어 추출<br>
+            <span class="highlight">• 고품질:</span> 원본 해상도 유지하여 캡처<br>
+            <span class="highlight">• 즉시 미리보기:</span> 추출된 프레임을 바로 확인 가능<br><br>
+            
+            <div class="section-title">🛠️ 사용 방법</div>
+            <span class="highlight">1. 비디오 로드:</span> 파일 선택 또는 기본 기체영상 사용<br>
+            <span class="highlight">2. 프레임 추출:</span> "10프레임 추출" 버튼 클릭<br>
+            <span class="highlight">3. 개별 다운로드:</span> 각 프레임별 다운로드 버튼<br>
+            <span class="highlight">4. 일괄 다운로드:</span> 모든 프레임을 ZIP으로 다운로드<br><br>
+            
+            <div class="section-title">📊 활용 방안</div>
+            <span class="highlight">• 애니메이션:</span> 추출된 프레임으로 기체 회전 애니메이션<br>
+            <span class="highlight">• 스프라이트:</span> 게임용 기체 스프라이트 시트 제작<br>
+            <span class="highlight">• UI 요소:</span> 계기판 중앙 기체 이미지로 활용
+        </div>
+    </div>
+
+    <script>
+        let sourceVideo = null;
+        let extractedFrames = [];
+        
+        // 기본 비디오 로드
+        function loadDefaultVideo() {
+            const video = document.getElementById('sourceVideo');
+            const placeholder = document.getElementById('videoPlaceholder');
+            
+            video.src = 'ref_img/기체영상.mp4';
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            sourceVideo = video;
+            
+            video.onloadedmetadata = function() {
+                document.getElementById('progressInfo').textContent = 
+                    `기본 기체영상 로드 완료 (${Math.round(video.duration)}초, ${video.videoWidth}x${video.videoHeight})`;
+            };
+            
+            video.onerror = function() {
+                document.getElementById('progressInfo').textContent = 
+                    '기본 비디오 로드 실패 - 파일을 직접 선택해주세요';
+                video.style.display = 'none';
+                placeholder.style.display = 'block';
+            };
+        }
+        
+        // 사용자 비디오 파일 로드
+        function loadVideo(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const video = document.getElementById('sourceVideo');
+            const placeholder = document.getElementById('videoPlaceholder');
+            
+            const url = URL.createObjectURL(file);
+            video.src = url;
+            video.style.display = 'block';
+            placeholder.style.display = 'none';
+            sourceVideo = video;
+            
+            video.onloadedmetadata = function() {
+                document.getElementById('progressInfo').textContent = 
+                    `비디오 로드 완료 (${Math.round(video.duration)}초, ${video.videoWidth}x${video.videoHeight})`;
+                URL.revokeObjectURL(url);
+            };
+        }
+        
+        // 10개 프레임 추출
+        async function extractFrames() {
+            if (!sourceVideo || !sourceVideo.src) {
+                alert('먼저 비디오를 로드해주세요');
+                return;
+            }
+            
+            const progressInfo = document.getElementById('progressInfo');
+            const framesGrid = document.getElementById('framesGrid');
+            
+            progressInfo.textContent = '프레임 추출 중...';
+            framesGrid.innerHTML = '';
+            extractedFrames = [];
+            
+            const video = sourceVideo;
+            const duration = video.duration;
+            const frameCount = 10;
+            
+            // 캔버스 생성
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            try {
+                for (let i = 0; i < frameCount; i++) {
+                    // 균등 간격으로 시간 계산
+                    const timePoint = (duration / (frameCount - 1)) * i;
+                    
+                    // 해당 시간으로 이동
+                    video.currentTime = timePoint;
+                    
+                    // 시간 이동 완료까지 대기
+                    await new Promise(resolve => {
+                        video.onseeked = resolve;
+                    });
+                    
+                    // 프레임 캡처
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const frameData = canvas.toDataURL('image/png');
+                    
+                    // 프레임 저장
+                    extractedFrames.push({
+                        data: frameData,
+                        time: timePoint,
+                        index: i + 1
+                    });
+                    
+                    // 미리보기 생성
+                    createFramePreview(frameData, i + 1, timePoint);
+                    
+                    progressInfo.textContent = `프레임 추출 중... ${i + 1}/${frameCount}`;
+                }
+                
+                progressInfo.textContent = `✅ ${frameCount}개 프레임 추출 완료!`;
+                
+            } catch (error) {
+                progressInfo.textContent = '❌ 프레임 추출 실패: ' + error.message;
+                console.error('프레임 추출 오류:', error);
+            }
+        }
+        
+        // 프레임 미리보기 생성
+        function createFramePreview(frameData, index, timePoint) {
+            const framesGrid = document.getElementById('framesGrid');
+            
+            const frameItem = document.createElement('div');
+            frameItem.className = 'frame-item';
+            
+            const canvas = document.createElement('canvas');
+            canvas.className = 'frame-canvas';
+            canvas.width = 200;
+            canvas.height = 150;
+            
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = function() {
+                // 비율 유지하며 캔버스에 그리기
+                const aspectRatio = img.width / img.height;
+                let drawWidth = canvas.width;
+                let drawHeight = canvas.height;
+                
+                if (aspectRatio > canvas.width / canvas.height) {
+                    drawHeight = drawWidth / aspectRatio;
+                } else {
+                    drawWidth = drawHeight * aspectRatio;
+                }
+                
+                const x = (canvas.width - drawWidth) / 2;
+                const y = (canvas.height - drawHeight) / 2;
+                
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, x, y, drawWidth, drawHeight);
+            };
+            img.src = frameData;
+            
+            const frameInfo = document.createElement('div');
+            frameInfo.className = 'frame-info';
+            frameInfo.textContent = `Frame ${index} (${timePoint.toFixed(2)}s)`;
+            
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-frame';
+            downloadBtn.textContent = '다운로드';
+            downloadBtn.onclick = () => downloadFrame(frameData, index);
+            
+            frameItem.appendChild(canvas);
+            frameItem.appendChild(frameInfo);
+            frameItem.appendChild(downloadBtn);
+            framesGrid.appendChild(frameItem);
+        }
+        
+        // 개별 프레임 다운로드
+        function downloadFrame(frameData, index) {
+            const link = document.createElement('a');
+            link.download = `aircraft_frame_${String(index).padStart(2, '0')}.png`;
+            link.href = frameData;
+            link.click();
+        }
+        
+        // 모든 프레임 다운로드 (개별 파일로)
+        function downloadAllFrames() {
+            if (extractedFrames.length === 0) {
+                alert('먼저 프레임을 추출해주세요');
+                return;
+            }
+            
+            // 각 프레임을 개별 파일로 다운로드
+            extractedFrames.forEach(frame => {
+                setTimeout(() => {
+                    downloadFrame(frame.data, frame.index);
+                }, frame.index * 200); // 200ms 간격으로 다운로드
+            });
+            
+            document.getElementById('progressInfo').textContent = 
+                `📁 ${extractedFrames.length}개 프레임 다운로드 시작...`;
+        }
+        
+        // 페이지 로드시 기본 비디오 자동 로드 시도
+        window.onload = function() {
+            // 자동으로 기본 비디오 로드 시도하지 않음 (사용자가 직접 선택하도록)
+            document.getElementById('progressInfo').textContent = 
+                '비디오 파일을 선택하거나 "기본 기체영상 로드" 버튼을 클릭하세요';
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 계기판 스타일 탭 시스템</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .dashboard-panel {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 0;
+            width: 800px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        .tabs-container {
+            display: flex;
+            background: linear-gradient(180deg, #2a2a2a, #1a1a1a);
+            border-bottom: 2px solid #333;
+            position: relative;
+        }
+        
+        .tab {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(180deg, #333333, #222222);
+            border: none;
+            border-right: 1px solid #444;
+            color: #999;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tab:last-child {
+            border-right: none;
+        }
+        
+        .tab:hover {
+            background: linear-gradient(180deg, #404040, #2a2a2a);
+            color: #ccc;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab.active {
+            background: linear-gradient(180deg, #00aa66, #008855);
+            color: #ffffff;
+            box-shadow: 
+                inset 0 2px 4px rgba(255, 255, 255, 0.2),
+                0 0 15px rgba(0, 170, 102, 0.5);
+            border-bottom: 3px solid #00ff88;
+            z-index: 2;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+        }
+        
+        /* 베젤 효과 */
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #555, #777, #555);
+            opacity: 0.6;
+        }
+        
+        .content-area {
+            padding: 30px;
+            background: #0a0a0a;
+            min-height: 400px;
+            color: #ccc;
+            position: relative;
+        }
+        
+        .chart-placeholder {
+            background: linear-gradient(135deg, #1a1a1a, #0f0f0f);
+            border: 2px solid #333;
+            border-radius: 8px;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: #666;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'SF Mono', monospace;
+        }
+        
+        .chart-subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 40px;
+        }
+        
+        /* 항공기 스타일 격자 패턴 */
+        .chart-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 800px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .status-indicator {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .data-readout {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-family: 'SF Mono', monospace;
+            font-size: 12px;
+            color: #00ff88;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 계기판 스타일 탭 시스템</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">TEMP / EFFICIENCY 데이터 모니터링</p>
+        
+        <div class="dashboard-panel">
+            <div class="tabs-container">
+                <button class="tab active" onclick="switchTab('temp', this)">
+                    • TEMP
+                </button>
+                <button class="tab" onclick="switchTab('efficiency', this)">
+                    • EFFICIENCY
+                </button>
+            </div>
+            
+            <div class="content-area">
+                <div class="status-indicator"></div>
+                
+                <div id="temp-content" class="tab-content active">
+                    <div class="chart-placeholder">
+                        <div class="chart-title">Temperature Monitoring</div>
+                        <div class="chart-subtitle">Real-time CHT/EGT Data Visualization</div>
+                        <div style="font-size: 48px; color: #333; margin: 20px 0;">📊</div>
+                        <div style="color: #666;">막대그래프가 여기에 표시됩니다</div>
+                        <div class="data-readout">TEMP: 325°F</div>
+                    </div>
+                </div>
+                
+                <div id="efficiency-content" class="tab-content">
+                    <div class="chart-placeholder">
+                        <div class="chart-title">Efficiency Analysis</div>
+                        <div class="chart-subtitle">Performance Metrics & Optimization Data</div>
+                        <div style="font-size: 48px; color: #333; margin: 20px 0;">⚡</div>
+                        <div style="color: #666;">효율성 차트가 여기에 표시됩니다</div>
+                        <div class="data-readout">EFF: 89.2%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">탭 기능:</span> TEMP와 EFFICIENCY 데이터를 전환하여 모니터링<br>
+            <span class="highlight">항공기 스타일:</span> 고급스러운 계기판 테마와 일관된 디자인<br>
+            <span class="highlight">개발자 통합:</span> 차트 영역에 실제 막대그래프 구현 가능</p>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName, element) {
+            // 모든 탭과 콘텐츠 비활성화
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // 선택된 탭과 콘텐츠 활성화
+            element.classList.add('active');
+            document.getElementById(tabName + '-content').classList.add('active');
+            
+            // 상태 표시기 애니메이션 재시작
+            const indicator = document.querySelector('.status-indicator');
+            indicator.style.animation = 'none';
+            setTimeout(() => {
+                indicator.style.animation = 'pulse 2s infinite';
+            }, 10);
+        }
+        
+        // 키보드 네비게이션 추가
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '1') {
+                document.querySelector('.tab:first-child').click();
+            } else if (e.key === '2') {
+                document.querySelector('.tab:last-child').click();
+            }
+        });
+        
+        // 탭 호버 사운드 효과 시뮬레이션 (실제 구현에서는 오디오 파일 사용)
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('mouseenter', function() {
+                // 시각적 피드백으로 대체
+                this.style.transform = 'translateY(-1px)';
+            });
+            
+            tab.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPM 계기판 - 눈금 분리 다운로드</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .overlay-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .specs {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            color: #ccc;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 13px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">RPM 계기판 - 눈금 분리 다운로드</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">게이지 베이스와 눈금을 각각 따로 다운로드 가능</p>
+        
+        <div class="canvas-container">
+            <canvas id="gaugeBase" width="500" height="500"></canvas>
+            <canvas id="gaugeTicks" class="overlay-canvas" width="500" height="500"></canvas>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">베이스 레이어:</span> 게이지 트랙, 중앙 원형 영역, 위험 구역<br>
+            <span class="highlight">눈금 레이어:</span> 모든 눈금과 숫자들이 별도 투명 배경으로 분리</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadBase()">🎯 베이스만 다운로드</button>
+            <button class="download-btn secondary" onclick="downloadTicks()">📏 눈금만 다운로드</button>
+            <button class="download-btn" onclick="downloadCombined()">🔄 합쳐진 버전 다운로드</button>
+        </div>
+        
+        <div class="specs">
+            <strong style="color: #00ff88;">📋 분리 다운로드 설명:</strong><br><br>
+            
+            <div class="section-title">🎯 베이스 레이어 (gaugeBase)</div>
+            <span class="highlight">• 게이지 트랙:</span> 외곽 테두리 + 어두운 베이스<br>
+            <span class="highlight">• 중앙 원형:</span> 회남색 그라데이션 원<br>
+            <span class="highlight">• 위험 구역:</span> 빨간색 호 (800-1000 RPM)<br><br>
+            
+            <div class="section-title">📏 눈금 레이어 (gaugeTicks)</div>
+            <span class="highlight">• 주요 눈금:</span> 100 RPM 간격 (0K, 1K, 2K...)<br>
+            <span class="highlight">• 중간 눈금:</span> 50 RPM 간격<br>
+            <span class="highlight">• 소눈금:</span> 10 RPM 간격<br>
+            <span class="highlight">• 배경:</span> 완전 투명<br><br>
+            
+            <div class="section-title">🔄 활용 방법</div>
+            <span class="highlight">• 게임 개발:</span> 베이스 위에 눈금을 오버레이<br>
+            <span class="highlight">• 디자인 작업:</span> 레이어별 편집 가능<br>
+            <span class="highlight">• 애니메이션:</span> 베이스는 고정, 눈금만 회전/변경
+        </div>
+    </div>
+
+    <script>
+        const baseCanvas = document.getElementById('gaugeBase');
+        const ticksCanvas = document.getElementById('gaugeTicks');
+        const baseCtx = baseCanvas.getContext('2d');
+        const ticksCtx = ticksCanvas.getContext('2d');
+        
+        const centerX = 250;
+        const centerY = 250;
+        const gaugeRadius = 180;
+        const gaugeThickness = 40;
+        
+        function drawGaugeBase() {
+            // 베이스 캔버스 클리어
+            baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+            
+            // 게이지 트랙 외곽 테두리
+            baseCtx.beginPath();
+            baseCtx.arc(centerX, centerY, gaugeRadius, 
+                       -135 * Math.PI / 180,
+                       135 * Math.PI / 180);
+            baseCtx.strokeStyle = '#444';
+            baseCtx.lineWidth = gaugeThickness + 8;
+            baseCtx.lineCap = 'round';
+            baseCtx.stroke();
+            
+            // 게이지 트랙 배경 (어두운 베이스)
+            baseCtx.beginPath();
+            baseCtx.arc(centerX, centerY, gaugeRadius, 
+                       -135 * Math.PI / 180,
+                       135 * Math.PI / 180);
+            baseCtx.strokeStyle = '#1a1a1a';
+            baseCtx.lineWidth = gaugeThickness;
+            baseCtx.lineCap = 'round';
+            baseCtx.stroke();
+            
+            // 중앙 원형 영역 (회남색에서 검은색 그라데이션)
+            const centerRadius = 80;
+            
+            // 중앙 원 그라데이션 (회남색 → 짙은 회남색)
+            const centerGradient = baseCtx.createRadialGradient(centerX, centerY, 0, centerX, centerY, centerRadius);
+            centerGradient.addColorStop(0, '#4a5568'); // 중앙: 회남색
+            centerGradient.addColorStop(0.7, '#2d3748'); // 중간: 어두운 회남색
+            centerGradient.addColorStop(1, '#1a202c'); // 외곽: 짙은 회남색
+            
+            baseCtx.beginPath();
+            baseCtx.arc(centerX, centerY, centerRadius, 0, 2 * Math.PI);
+            baseCtx.fillStyle = centerGradient;
+            baseCtx.fill();
+            
+            // 중앙 원형 테두리 (검은색 선)
+            baseCtx.beginPath();
+            baseCtx.arc(centerX, centerY, centerRadius, 0, 2 * Math.PI);
+            baseCtx.strokeStyle = '#000';
+            baseCtx.lineWidth = 2;
+            baseCtx.stroke();
+            
+            // 위험 구역
+            baseCtx.beginPath();
+            const redStartAngle = -135 + (800 / 1000 * 270);
+            const redEndAngle = -135 + (1000 / 1000 * 270);
+            baseCtx.arc(centerX, centerY, gaugeRadius + 15, 
+                       redStartAngle * Math.PI / 180, 
+                       redEndAngle * Math.PI / 180);
+            baseCtx.strokeStyle = 'rgba(255, 100, 100, 0.6)';
+            baseCtx.lineWidth = 6;
+            baseCtx.lineCap = 'round';
+            baseCtx.stroke();
+        }
+        
+        function drawGaugeTicks() {
+            // 눈금 캔버스 클리어 (투명 배경)
+            ticksCtx.clearRect(0, 0, ticksCanvas.width, ticksCanvas.height);
+            
+            // 주요 눈금 (100 RPM 간격)
+            for (let i = 0; i <= 10; i++) {
+                const rpm = i * 100;
+                const angle = -135 + (rpm / 1000 * 270);
+                const radian = (angle * Math.PI) / 180;
+                
+                const innerRadius = gaugeRadius - gaugeThickness/2 - 8;
+                const outerRadius = gaugeRadius - gaugeThickness/2 + 8;
+                
+                const x1 = centerX + Math.cos(radian) * innerRadius;
+                const y1 = centerY + Math.sin(radian) * innerRadius;
+                const x2 = centerX + Math.cos(radian) * outerRadius;
+                const y2 = centerY + Math.sin(radian) * outerRadius;
+                
+                ticksCtx.beginPath();
+                ticksCtx.moveTo(x1, y1);
+                ticksCtx.lineTo(x2, y2);
+                ticksCtx.strokeStyle = '#fff';
+                ticksCtx.lineWidth = 4;
+                ticksCtx.lineCap = 'round';
+                ticksCtx.stroke();
+                
+                // 숫자 레이블
+                const textRadius = gaugeRadius - 50;
+                const textX = centerX + Math.cos(radian) * textRadius ;
+                const textY = centerY + Math.sin(radian) * textRadius;
+                
+                ticksCtx.fillStyle = '#ccc';
+                ticksCtx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto';
+                ticksCtx.textAlign = 'center';
+                ticksCtx.textBaseline = 'middle';
+                
+                // K 단위로 표시
+                if (i === 0) {
+                    ticksCtx.fillText('0', textX, textY);
+                } else {
+                    ticksCtx.fillText(i + 'K', textX, textY);
+                }
+            }
+            
+            // 중간 눈금 (50 RPM 간격, 100의 배수 제외)
+            for (let i = 0; i <= 19; i++) {
+                const rpm = i * 50;
+                if (rpm % 100 !== 0) {
+                    const angle = -135 + (rpm / 1000 * 270);
+                    const radian = (angle * Math.PI) / 180;
+                    
+                    const innerRadius = gaugeRadius - gaugeThickness/2 - 6;
+                    const outerRadius = gaugeRadius - gaugeThickness/2 + 6;
+                    
+                    const x1 = centerX + Math.cos(radian) * innerRadius;
+                    const y1 = centerY + Math.sin(radian) * innerRadius;
+                    const x2 = centerX + Math.cos(radian) * outerRadius;
+                    const y2 = centerY + Math.sin(radian) * outerRadius;
+                    
+                    ticksCtx.beginPath();
+                    ticksCtx.moveTo(x1, y1);
+                    ticksCtx.lineTo(x2, y2);
+                    ticksCtx.strokeStyle = '#bbb';
+                    ticksCtx.lineWidth = 3;
+                    ticksCtx.lineCap = 'round';
+                    ticksCtx.stroke();
+                }
+            }
+            
+            // 소눈금 (10 RPM 간격, 50의 배수 제외)
+            for (let i = 0; i <= 100; i++) {
+                const rpm = i * 10;
+                if (rpm % 50 !== 0) {
+                    const angle = -135 + (rpm / 1000 * 270);
+                    const radian = (angle * Math.PI) / 180;
+                    
+                    const innerRadius = gaugeRadius - gaugeThickness/2 - 4;
+                    const outerRadius = gaugeRadius - gaugeThickness/2 + 4;
+                    
+                    const x1 = centerX + Math.cos(radian) * innerRadius;
+                    const y1 = centerY + Math.sin(radian) * innerRadius;
+                    const x2 = centerX + Math.cos(radian) * outerRadius;
+                    const y2 = centerY + Math.sin(radian) * outerRadius;
+                    
+                    ticksCtx.beginPath();
+                    ticksCtx.moveTo(x1, y1);
+                    ticksCtx.lineTo(x2, y2);
+                    ticksCtx.strokeStyle = '#888';
+                    ticksCtx.lineWidth = 2;
+                    ticksCtx.lineCap = 'round';
+                    ticksCtx.stroke();
+                }
+            }
+        }
+        
+        function downloadBase() {
+            const link = document.createElement('a');
+            link.download = 'rpm_gauge_base.png';
+            link.href = baseCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadTicks() {
+            const link = document.createElement('a');
+            link.download = 'rpm_gauge_ticks.png';
+            link.href = ticksCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadCombined() {
+            // 임시 캔버스 생성
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 500;
+            tempCanvas.height = 500;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 베이스 그리기
+            tempCtx.drawImage(baseCanvas, 0, 0);
+            // 눈금 오버레이
+            tempCtx.drawImage(ticksCanvas, 0, 0);
+            
+            const link = document.createElement('a');
+            link.download = 'rpm_gauge_combined.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 초기 그리기
+        drawGaugeBase();
+        drawGaugeTicks();
+    </script>
+</body>
+</html>

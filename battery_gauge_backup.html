@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 계기판 스타일 배터리 게이지</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .download-btn.tertiary {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .download-btn.tertiary:hover {
+            background: linear-gradient(135deg, #e55527, #cc4722);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+        
+        .specs {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            color: #ccc;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 13px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+        
+        .control-panel {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        
+        .slider-container {
+            margin: 10px 0;
+            color: #ccc;
+        }
+        
+        .slider {
+            width: 200px;
+            margin: 0 10px;
+        }
+        
+        .battery-level {
+            color: #00ff88;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 계기판 스타일 세로 배터리 게이지</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">세로형 속이 빈 배터리 - 하단에서 상단으로 충전 레벨 표시</p>
+        
+        <div class="canvas-container">
+            <canvas id="batteryCanvas" width="600" height="400"></canvas>
+        </div>
+        
+        <div class="control-panel">
+            <div class="slider-container">
+                <label>배터리 레벨: <span class="battery-level" id="batteryLevel">75%</span></label><br>
+                <input type="range" id="batterySlider" class="slider" min="0" max="100" value="75">
+            </div>
+            <div class="slider-container">
+                <label>온도: <span class="battery-level" id="tempValue">25°C</span></label><br>
+                <input type="range" id="tempSlider" class="slider" min="-20" max="60" value="25">
+            </div>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">배터리 외형:</span> 속이 빈 배터리 케이스<br>
+            <span class="highlight">충전 표시:</span> 레벨에 따른 색상 변화 (빨강→노랑→초록)<br>
+            <span class="highlight">개발자 통합:</span> 충전 레벨만 업데이트하면 자동 색상 변경</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadEmptyBattery()">🔋 배터리 케이스 + 빈 텍스트박스</button>
+            <button class="download-btn secondary" onclick="downloadBatteryWithLevel()">⚡ 레벨포함 배터리</button>
+            <button class="download-btn tertiary" onclick="downloadBatteryComponents()">🔧 구성요소별 다운로드</button>
+        </div>
+        
+        <div class="specs">
+            <strong style="color: #00ff88;">🔋 배터리 게이지 구성:</strong><br><br>
+            
+            <div class="section-title">🎯 세로 배터리 외형</div>
+            <span class="highlight">• 메탈릭 케이스:</span> 세로형 3D 베젤 효과<br>
+            <span class="highlight">• 상단 터미널:</span> 배터리 위쪽 연결부<br>
+            <span class="highlight">• 수직 내부 공간:</span> 충전 레벨 표시 영역<br><br>
+            
+            <div class="section-title">⚡ 세로 충전 표시</div>
+            <span class="highlight">• 색상 변화:</span> 빨강(0-30%) → 노랑(30-70%) → 초록(70-100%)<br>
+            <span class="highlight">• 수직 레벨 바:</span> 하단에서 상단으로 채워짐<br>
+            <span class="highlight">• 퍼센트 표시:</span> 하단 LCD 스타일 디지털 표시<br><br>
+            
+            <div class="section-title">🌡️ 추가 정보</div>
+            <span class="highlight">• 온도 표시:</span> 배터리 온도 모니터링<br>
+            <span class="highlight">• 상태 표시:</span> 충전/방전/대기 상태
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('batteryCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 배터리 설정
+        let batteryLevel = 75; // 0-100%
+        let batteryTemp = 25; // 온도
+        
+        // 전체 배터리 그리기
+        function drawBattery() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 배경
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawBatteryCase();
+            drawBatteryLevel();
+            drawBatteryInfo();
+        }
+        
+        // 배터리 케이스 (속이 빈 외형) - 세로 배터리
+        function drawBatteryCase() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const batteryW = 120; // 폭 (좁게)
+            const batteryH = 200; // 높이 (길게)
+            const terminalW = 40; // 터미널 폭
+            const terminalH = 20; // 터미널 높이
+            
+            // 메인 배터리 케이스 (외곽)
+            const caseGradient = ctx.createLinearGradient(
+                centerX - batteryW/2, centerY - batteryH/2,
+                centerX + batteryW/2, centerY + batteryH/2
+            );
+            caseGradient.addColorStop(0, '#8a8a8a');
+            caseGradient.addColorStop(0.3, '#b5b5b5');
+            caseGradient.addColorStop(0.7, '#6a6a6a');
+            caseGradient.addColorStop(1, '#4a4a4a');
+            
+            ctx.fillStyle = caseGradient;
+            ctx.beginPath();
+            ctx.roundRect(centerX - batteryW/2, centerY - batteryH/2, batteryW, batteryH, 8);
+            ctx.fill();
+            
+            // 배터리 케이스 내부 (빈 공간)
+            const innerGradient = ctx.createLinearGradient(
+                centerX - (batteryW-8)/2, centerY - (batteryH-8)/2,
+                centerX + (batteryW-8)/2, centerY + (batteryH-8)/2
+            );
+            innerGradient.addColorStop(0, '#0a0a0a');
+            innerGradient.addColorStop(0.5, '#1a1a1a');
+            innerGradient.addColorStop(1, '#000000');
+            
+            ctx.fillStyle = innerGradient;
+            ctx.beginPath();
+            ctx.roundRect(centerX - (batteryW-8)/2, centerY - (batteryH-8)/2, batteryW-8, batteryH-8, 4);
+            ctx.fill();
+            
+            // 배터리 터미널 (양극) - 상단 중앙
+            const terminalGradient = ctx.createLinearGradient(
+                centerX - terminalW/2, centerY - batteryH/2 - terminalH,
+                centerX + terminalW/2, centerY - batteryH/2
+            );
+            terminalGradient.addColorStop(0, '#b5b5b5');
+            terminalGradient.addColorStop(0.5, '#d5d5d5');
+            terminalGradient.addColorStop(1, '#8a8a8a');
+            
+            ctx.fillStyle = terminalGradient;
+            ctx.beginPath();
+            ctx.roundRect(centerX - terminalW/2, centerY - batteryH/2 - terminalH, terminalW, terminalH, 4);
+            ctx.fill();
+            
+            // 배터리 케이스 테두리 강조
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(centerX - batteryW/2, centerY - batteryH/2, batteryW, batteryH, 8);
+            ctx.stroke();
+        }
+        
+        // 배터리 충전 레벨 표시
+        function drawBatteryLevel() {
+            if (batteryLevel <= 0) return;
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const batteryW = 120; // 세로 배터리 폭
+            const batteryH = 200; // 세로 배터리 높이
+            const innerW = batteryW - 16; // 내부 여백
+            const innerH = batteryH - 16;
+            
+            // 충전 레벨에 따른 높이 계산
+            const levelHeight = (innerH - 8) * (batteryLevel / 100);
+            const levelY = centerY + (innerH - 8)/2 - levelHeight;
+            
+            // 충전 레벨에 따른 색상 결정
+            let levelColor;
+            if (batteryLevel <= 30) {
+                levelColor = '#ff0000'; // 빨강 (낮음)
+            } else if (batteryLevel <= 70) {
+                levelColor = '#ffff00'; // 노랑 (중간)
+            } else {
+                levelColor = '#00ff00'; // 초록 (높음)
+            }
+            
+            // 충전 레벨 그라데이션
+            const levelGradient = ctx.createLinearGradient(
+                centerX, levelY,
+                centerX, levelY + levelHeight
+            );
+            levelGradient.addColorStop(0, levelColor);
+            levelGradient.addColorStop(0.5, levelColor + '99'); // 약간 투명
+            levelGradient.addColorStop(1, levelColor);
+            
+            ctx.fillStyle = levelGradient;
+            ctx.beginPath();
+            ctx.roundRect(
+                centerX - (innerW - 8)/2, 
+                levelY, 
+                innerW - 8, 
+                levelHeight, 
+                2
+            );
+            ctx.fill();
+            
+            // 충전 레벨 글로우 효과
+            ctx.shadowColor = levelColor;
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = levelColor + '44'; // 더 투명
+            ctx.beginPath();
+            ctx.roundRect(
+                centerX - (innerW - 8)/2, 
+                levelY, 
+                innerW - 8, 
+                levelHeight, 
+                2
+            );
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+        
+        // 배터리 정보 표시
+        function drawBatteryInfo() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            // LCD 디스플레이 (배터리 정보)
+            const displayX = centerX - 60;
+            const displayY = centerY + 80;
+            const displayW = 120;
+            const displayH = 30;
+            
+            // 디스플레이 프레임
+            const frameGradient = ctx.createLinearGradient(
+                displayX, displayY, 
+                displayX + displayW, displayY + displayH
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            ctx.fillStyle = frameGradient;
+            ctx.beginPath();
+            ctx.roundRect(displayX - 2, displayY - 2, displayW + 4, displayH + 4, 4);
+            ctx.fill();
+            
+            // 디스플레이 배경
+            const displayGradient = ctx.createLinearGradient(
+                displayX, displayY, 
+                displayX, displayY + displayH
+            );
+            displayGradient.addColorStop(0, '#0a0a0a');
+            displayGradient.addColorStop(1, '#1a1a1a');
+            
+            ctx.fillStyle = displayGradient;
+            ctx.beginPath();
+            ctx.roundRect(displayX, displayY, displayW, displayH, 2);
+            ctx.fill();
+            
+            // 스캔라인 효과
+            for (let i = 0; i < displayH; i += 2) {
+                ctx.fillStyle = 'rgba(0, 255, 0, 0.02)';
+                ctx.fillRect(displayX, displayY + i, displayW, 1);
+            }
+            
+            // 배터리 퍼센트 표시
+            ctx.fillStyle = '#00ff00';
+            ctx.font = 'bold 16px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = '#00ff00';
+            ctx.shadowBlur = 6;
+            ctx.fillText(batteryLevel + '%', displayX + displayW/2, displayY + displayH/2);
+            ctx.shadowBlur = 0;
+            
+            // 온도 표시 (오른쪽 상단)
+            ctx.fillStyle = '#cccccc';
+            ctx.font = '12px "SF Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(batteryTemp + '°C', canvas.width - 20, 30);
+            
+            // 배터리 상태 텍스트 (왼쪽 상단)
+            let statusText = '';
+            let statusColor = '';
+            
+            if (batteryLevel > 95) {
+                statusText = 'FULL';
+                statusColor = '#00ff00';
+            } else if (batteryLevel > 30) {
+                statusText = 'NORMAL';
+                statusColor = '#ffff00';
+            } else if (batteryLevel > 10) {
+                statusText = 'LOW';
+                statusColor = '#ff8800';
+            } else {
+                statusText = 'CRITICAL';
+                statusColor = '#ff0000';
+            }
+            
+            ctx.fillStyle = statusColor;
+            ctx.font = 'bold 14px "SF Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('BATTERY: ' + statusText, 20, 30);
+        }
+        
+        // 슬라이더 이벤트 리스너
+        document.getElementById('batterySlider').addEventListener('input', function(e) {
+            batteryLevel = parseInt(e.target.value);
+            document.getElementById('batteryLevel').textContent = batteryLevel + '%';
+            drawBattery();
+        });
+        
+        document.getElementById('tempSlider').addEventListener('input', function(e) {
+            batteryTemp = parseInt(e.target.value);
+            document.getElementById('tempValue').textContent = batteryTemp + '°C';
+            drawBattery();
+        });
+        
+        // 다운로드 함수들
+        function downloadEmptyBattery() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 400;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 배경
+            tempCtx.fillStyle = '#000000';
+            tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+            
+            // 빈 배터리 케이스와 빈 텍스트 박스만 그리기
+            drawBatteryCaseAndEmptyTextBox(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'battery_case_with_empty_textbox.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadBatteryWithLevel() {
+            const link = document.createElement('a');
+            link.download = 'battery_with_level_' + batteryLevel + 'percent.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadBatteryComponents() {
+            // 구성요소별 다운로드 구현
+            alert('구성요소별 다운로드: 케이스, 충전바, 디스플레이를 각각 분리하여 다운로드하는 기능입니다.');
+        }
+        
+        // 빈 배터리 케이스와 빈 텍스트 박스만 그리는 함수
+        function drawBatteryCaseAndEmptyTextBox(context) {
+            const centerX = 300; // tempCanvas 기준
+            const centerY = 200;
+            const batteryW = 120; // 세로 배터리 폭
+            const batteryH = 200; // 세로 배터리 높이
+            const terminalW = 40; // 터미널 폭
+            const terminalH = 20; // 터미널 높이
+            
+            // 메인 배터리 케이스 (외곽)
+            const caseGradient = context.createLinearGradient(
+                centerX - batteryW/2, centerY - batteryH/2,
+                centerX + batteryW/2, centerY + batteryH/2
+            );
+            caseGradient.addColorStop(0, '#8a8a8a');
+            caseGradient.addColorStop(0.3, '#b5b5b5');
+            caseGradient.addColorStop(0.7, '#6a6a6a');
+            caseGradient.addColorStop(1, '#4a4a4a');
+            
+            context.fillStyle = caseGradient;
+            context.beginPath();
+            context.roundRect(centerX - batteryW/2, centerY - batteryH/2, batteryW, batteryH, 8);
+            context.fill();
+            
+            // 배터리 케이스 내부 (빈 공간)
+            const innerGradient = context.createLinearGradient(
+                centerX - (batteryW-8)/2, centerY - (batteryH-8)/2,
+                centerX + (batteryW-8)/2, centerY + (batteryH-8)/2
+            );
+            innerGradient.addColorStop(0, '#0a0a0a');
+            innerGradient.addColorStop(0.5, '#1a1a1a');
+            innerGradient.addColorStop(1, '#000000');
+            
+            context.fillStyle = innerGradient;
+            context.beginPath();
+            context.roundRect(centerX - (batteryW-8)/2, centerY - (batteryH-8)/2, batteryW-8, batteryH-8, 4);
+            context.fill();
+            
+            // 배터리 터미널 (양극) - 상단 중앙
+            const terminalGradient = context.createLinearGradient(
+                centerX - terminalW/2, centerY - batteryH/2 - terminalH,
+                centerX + terminalW/2, centerY - batteryH/2
+            );
+            terminalGradient.addColorStop(0, '#b5b5b5');
+            terminalGradient.addColorStop(0.5, '#d5d5d5');
+            terminalGradient.addColorStop(1, '#8a8a8a');
+            
+            context.fillStyle = terminalGradient;
+            context.beginPath();
+            context.roundRect(centerX - terminalW/2, centerY - batteryH/2 - terminalH, terminalW, terminalH, 4);
+            context.fill();
+            
+            // 배터리 케이스 테두리 강조
+            context.strokeStyle = '#333333';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.roundRect(centerX - batteryW/2, centerY - batteryH/2, batteryW, batteryH, 8);
+            context.stroke();
+            
+            // 빈 LCD 디스플레이 박스 (텍스트 없이)
+            const displayX = centerX - 60;
+            const displayY = centerY + 80;
+            const displayW = 120;
+            const displayH = 30;
+            
+            // 디스플레이 프레임
+            const frameGradient = context.createLinearGradient(
+                displayX, displayY, 
+                displayX + displayW, displayY + displayH
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(displayX - 2, displayY - 2, displayW + 4, displayH + 4, 4);
+            context.fill();
+            
+            // 디스플레이 배경 (빈 상태)
+            const displayGradient = context.createLinearGradient(
+                displayX, displayY, 
+                displayX, displayY + displayH
+            );
+            displayGradient.addColorStop(0, '#0a0a0a');
+            displayGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = displayGradient;
+            context.beginPath();
+            context.roundRect(displayX, displayY, displayW, displayH, 2);
+            context.fill();
+            
+            // 스캔라인 효과 (텍스트 없는 빈 LCD 화면)
+            for (let i = 0; i < displayH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.02)';
+                context.fillRect(displayX, displayY + i, displayW, 1);
+            }
+        }
+        
+        // 초기 그리기
+        drawBattery();
+    </script>
+</body>
+</html>

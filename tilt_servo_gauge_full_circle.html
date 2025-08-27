@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tilt Servo 게이지 - 레이어 분리 다운로드</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .download-btn.tertiary {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .download-btn.tertiary:hover {
+            background: linear-gradient(135deg, #e55527, #cc4722);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+        
+        .specs {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            color: #ccc;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 13px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">Tilt Servo 게이지 - 레이어 분리 다운로드</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">90도 쿼터 서클 게이지 - 요소별 분리 다운로드 가능</p>
+        
+        <div class="canvas-container">
+            <canvas id="mainCanvas" width="600" height="600"></canvas>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">통합 표시:</span> 모든 요소가 하나의 캔버스에 표시<br>
+            <span class="highlight">분리 다운로드:</span> 베이스, 눈금, 제목, 디스플레이를 각각 분리하여 다운로드</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadBase()">🎯 베이스만 다운로드</button>
+            <button class="download-btn secondary" onclick="downloadTicks()">📏 눈금만 다운로드</button>
+            <button class="download-btn tertiary" onclick="downloadTitle()">📝 제목만 다운로드</button>
+            <button class="download-btn secondary" onclick="downloadDisplay()">📱 디스플레이만 다운로드</button>
+            <button class="download-btn" onclick="downloadCombined()">🔄 전체 다운로드</button>
+        </div>
+        
+        <div class="specs">
+            <strong style="color: #00ff88;">📋 레이어별 구성 요소:</strong><br><br>
+            
+            <div class="section-title">🎯 베이스 레이어</div>
+            <span class="highlight">• 배경:</span> 어두운 그라데이션<br>
+            <span class="highlight">• 트랙:</span> 파란색 쿼터 서클<br>
+            <span class="highlight">• 인디케이터:</span> 주황색 현재값 표시<br><br>
+            
+            <div class="section-title">📏 눈금 레이어</div>
+            <span class="highlight">• 주요 눈금:</span> 0°, 30°, 60°, 90°<br>
+            <span class="highlight">• 중간 눈금:</span> 10도 간격<br>
+            <span class="highlight">• 작은 눈금:</span> 5도 간격<br><br>
+            
+            <div class="section-title">📝 제목 레이어</div>
+            <span class="highlight">• 제목:</span> "Tilt Servo 1"<br>
+            <span class="highlight">• 위치:</span> 상단 중앙<br><br>
+            
+            <div class="section-title">📱 디스플레이 레이어</div>
+            <span class="highlight">• 디지털 값:</span> "0°"<br>
+            <span class="highlight">• 테두리:</span> 녹색 박스<br>
+            <span class="highlight">• 위치:</span> 중앙 하단
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 게이지 설정
+        const centerX = 150;
+        const centerY = 450;
+        const radius = 250;
+        const thickness = 20;
+        const currentValue = 0; // 현재 각도값
+        
+        // 전체 게이지 그리기
+        function drawCompleteGauge() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 베이스 레이어
+            drawBase(ctx);
+            // 눈금 레이어
+            drawTicks(ctx);
+            // 제목 레이어
+            drawTitle(ctx);
+            // 디스플레이 레이어
+            drawDisplay(ctx);
+            // 초침 레이어 (제일 위)
+            drawNeedle(ctx);
+        }
+        
+        // 베이스 레이어 (배경 + 트랙 + 인디케이터)
+        function drawBase(context) {
+            // 패널 배경 (항공기 스타일)
+            const panelGradient = context.createRadialGradient(300, 300, 0, 300, 300, 400);
+            panelGradient.addColorStop(0, '#3a3a3a');
+            panelGradient.addColorStop(0.7, '#2a2a2a');
+            panelGradient.addColorStop(1, '#1a1a1a');
+            context.fillStyle = panelGradient;
+            context.fillRect(0, 0, 600, 600);
+            
+            // 메탈릭 외곽 베젤 (3D 효과)
+            const outerRadius = 280;
+            
+            // 외곽 메탈 링 (하이라이트)
+            const metalGradient1 = context.createLinearGradient(centerX - outerRadius, centerY - outerRadius, centerX + outerRadius, centerY + outerRadius);
+            metalGradient1.addColorStop(0, '#8a8a8a');
+            metalGradient1.addColorStop(0.3, '#b5b5b5');
+            metalGradient1.addColorStop(0.6, '#6a6a6a');
+            metalGradient1.addColorStop(1, '#4a4a4a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius, 0, 2 * Math.PI);
+            context.strokeStyle = metalGradient1;
+            context.lineWidth = 15;
+            context.stroke();
+            
+            // 내부 메탈 링 (그림자)
+            const metalGradient2 = context.createLinearGradient(centerX + outerRadius, centerY + outerRadius, centerX - outerRadius, centerY - outerRadius);
+            metalGradient2.addColorStop(0, '#6a6a6a');
+            metalGradient2.addColorStop(0.3, '#4a4a4a');
+            metalGradient2.addColorStop(0.6, '#8a8a8a');
+            metalGradient2.addColorStop(1, '#5a5a5a');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius - 8, 0, 2 * Math.PI);
+            context.strokeStyle = metalGradient2;
+            context.lineWidth = 8;
+            context.stroke();
+            
+            // 계기판 내부 배경 (어두운 원형)
+            const innerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, outerRadius - 20);
+            innerGradient.addColorStop(0, '#1a1a1a');
+            innerGradient.addColorStop(0.8, '#0a0a0a');
+            innerGradient.addColorStop(1, '#000000');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, outerRadius - 20, 0, 2 * Math.PI);
+            context.fillStyle = innerGradient;
+            context.fill();
+            
+            // 메인 트랙 (고급스러운 어두운 색) - 오른쪽 위 1/4 구간
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI/2, 0);
+            context.strokeStyle = '#2a2a2a';
+            context.lineWidth = thickness + 4;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            // 트랙 내부 (더 어두운 색)
+            context.beginPath();
+            context.arc(centerX, centerY, radius, -Math.PI/2, 0);
+            context.strokeStyle = '#1a1a1a';
+            context.lineWidth = thickness;
+            context.lineCap = 'butt';
+            context.stroke();
+            
+            
+            // 폐도형 그리기 (초침위치 ~ 90도 범위)
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            // 0도 위치로 선 그리기
+            const startX = centerX + Math.cos(-Math.PI/2) * radius;
+            const startY = centerY + Math.sin(-Math.PI/2) * radius;
+            context.lineTo(startX, startY);
+            // 호 그리기 (0도부터 90도까지)
+            context.arc(centerX, centerY, radius, -Math.PI/2, 0);
+            // 90도 위치에서 중심으로 선 그리기
+            context.lineTo(centerX, centerY);
+            context.closePath();
+            context.strokeStyle = '#4a5568';
+            context.lineWidth = 6;
+            context.stroke();
+            
+        }
+        
+        // 눈금 레이어 (항공기 스타일)
+        function drawTicks(context) {
+            // 주요 눈금 (0, 30, 60, 90) - 오른쪽 위 1/4 구간
+            const majorAngles = [0, 30, 60, 90];
+            majorAngles.forEach(angle => {
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                
+                // 주요 눈금선 (더 굵고 밝게)
+                const innerR = radius - thickness/2 - 20;
+                const outerR = radius - thickness/2 + 20;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                // 눈금 그림자 효과
+                context.beginPath();
+                context.moveTo(x1 + 1, y1 + 1);
+                context.lineTo(x2 + 1, y2 + 1);
+                context.strokeStyle = '#000';
+                context.lineWidth = 6;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // 메인 눈금
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#ffffff';
+                context.lineWidth = 5;
+                context.lineCap = 'butt';
+                context.stroke();
+                
+                // 숫자 라벨 (항공기 스타일 폰트)
+                const textR = radius - 45;
+                const textX = centerX + Math.cos(radian) * textR;
+                const textY = centerY + Math.sin(radian) * textR;
+                
+                // 텍스트 그림자
+                context.fillStyle = '#000';
+                context.font = 'bold 22px "SF Mono", monospace';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(angle.toString(), textX + 1, textY + 1);
+                
+                // 메인 텍스트
+                context.fillStyle = '#e0e0e0';
+                context.fillText(angle.toString(), textX, textY);
+            });
+            
+            // 중간 눈금 (10, 20, 40, 50, 70, 80) - 중간 길이
+            for (let angle = 10; angle < 90; angle += 10) {
+                if (majorAngles.includes(angle)) continue;
+                
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                const innerR = radius - thickness/2 - 12;
+                const outerR = radius - thickness/2 + 12;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#cccccc';
+                context.lineWidth = 3;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+            
+            // 작은 눈금 (5도 간격) - 짧은 길이
+            for (let angle = 5; angle < 90; angle += 5) {
+                if (angle % 10 === 0) continue;
+                
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                const innerR = radius - thickness/2 - 8;
+                const outerR = radius - thickness/2 + 8;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#999999';
+                context.lineWidth = 2;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+            
+            // 1도 간격 미세 눈금 (항공기 계기판 스타일)
+            for (let angle = 1; angle < 90; angle += 1) {
+                if (angle % 5 === 0) continue;
+                
+                const radian = -Math.PI/2 + (angle / 90) * (Math.PI * 0.5);
+                const innerR = radius - thickness/2 - 4;
+                const outerR = radius - thickness/2 + 4;
+                
+                const x1 = centerX + Math.cos(radian) * innerR;
+                const y1 = centerY + Math.sin(radian) * innerR;
+                const x2 = centerX + Math.cos(radian) * outerR;
+                const y2 = centerY + Math.sin(radian) * outerR;
+                
+                context.beginPath();
+                context.moveTo(x1, y1);
+                context.lineTo(x2, y2);
+                context.strokeStyle = '#666666';
+                context.lineWidth = 1;
+                context.lineCap = 'butt';
+                context.stroke();
+            }
+        }
+        
+        // 제목 레이어 (항공기 스타일)
+        function drawTitle(context) {
+            // 제목 그림자
+            context.fillStyle = '#000';
+            context.font = 'bold 24px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText('TILT SERVO 1', 301, 81);
+            
+            // 메인 제목
+            context.fillStyle = '#ffffff';
+            context.fillText('TILT SERVO 1', 300, 80);
+            
+            // 서브 라벨
+            context.fillStyle = '#aaaaaa';
+            context.font = '12px "SF Mono", monospace';
+            context.fillText('DEGREES', 300, 100);
+        }
+        
+        // 디스플레이 레이어 (항공기 스타일)
+        function drawDisplay(context) {
+            const displayX = 230;
+            const displayY = 365;
+            const displayW = 90;
+            const displayH = 45;
+            
+            // 디스플레이 프레임 (3D 베젤 효과)
+            const frameGradient = context.createLinearGradient(displayX, displayY, displayX + displayW, displayY + displayH);
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.5, '#333333');
+            frameGradient.addColorStop(1, '#222222');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(displayX - 3, displayY - 3, displayW + 6, displayH + 6, 6);
+            context.fill();
+            
+            // 디스플레이 배경 (LCD 스타일)
+            const displayGradient = context.createLinearGradient(displayX, displayY, displayX, displayY + displayH);
+            displayGradient.addColorStop(0, '#0a0a0a');
+            displayGradient.addColorStop(1, '#1a1a1a');
+            
+            context.fillStyle = displayGradient;
+            context.beginPath();
+            context.roundRect(displayX, displayY, displayW, displayH, 4);
+            context.fill();
+            
+            // 스캔라인 효과 (LCD 느낌)
+            for (let i = 0; i < displayH; i += 2) {
+                context.fillStyle = 'rgba(0, 255, 0, 0.02)';
+                context.fillRect(displayX, displayY + i, displayW, 1);
+            }
+            
+            // 값 표시 (녹색 LCD 스타일)
+            context.fillStyle = '#00ff00';
+            context.font = 'bold 20px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            
+            // 글로우 효과
+            context.shadowColor = '#00ff00';
+            context.shadowBlur = 8;
+            context.fillText(currentValue + '°', displayX + displayW/2, displayY + displayH/2);
+            
+            // 그림자 제거
+            context.shadowBlur = 0;
+        }
+        
+        // 초침 레이어 (별도 함수로 분리하여 z-order 최상위)
+        function drawNeedle(context) {
+            const needleAngle = -Math.PI/2 + (currentValue / 90) * (Math.PI * 0.5);
+            const needleLength = radius - 15;
+            const needleEndX = centerX + Math.cos(needleAngle) * needleLength;
+            const needleEndY = centerY + Math.sin(needleAngle) * needleLength;
+            
+            // 바늘 몸체 (그라데이션)
+            const needleGradient = context.createLinearGradient(centerX, centerY, needleEndX, needleEndY);
+            needleGradient.addColorStop(0, '#ff4444');
+            needleGradient.addColorStop(0.7, '#ff0000');
+            needleGradient.addColorStop(1, '#cc0000');
+            
+            context.beginPath();
+            context.moveTo(centerX, centerY);
+            context.lineTo(needleEndX, needleEndY);
+            context.strokeStyle = needleGradient;
+            context.lineWidth = 4;
+            context.lineCap = 'round';
+            context.stroke();
+            
+            // 바늘 끝부분 (삼각형 화살표)
+            const arrowSize = 8;
+            const arrowAngle = needleAngle;
+            
+            context.beginPath();
+            context.moveTo(needleEndX, needleEndY);
+            context.lineTo(
+                needleEndX - Math.cos(arrowAngle - 0.3) * arrowSize,
+                needleEndY - Math.sin(arrowAngle - 0.3) * arrowSize
+            );
+            context.lineTo(
+                needleEndX - Math.cos(arrowAngle + 0.3) * arrowSize,
+                needleEndY - Math.sin(arrowAngle + 0.3) * arrowSize
+            );
+            context.closePath();
+            context.fillStyle = '#ff0000';
+            context.fill();
+            
+            // 중심점 원형 (그라데이션)
+            const centerGradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, 12);
+            centerGradient.addColorStop(0, '#ff4444');
+            centerGradient.addColorStop(0.7, '#ff0000');
+            centerGradient.addColorStop(1, '#990000');
+            
+            context.beginPath();
+            context.arc(centerX, centerY, 12, 0, 2 * Math.PI);
+            context.fillStyle = centerGradient;
+            context.fill();
+            
+            // 중심점 테두리
+            context.beginPath();
+            context.arc(centerX, centerY, 12, 0, 2 * Math.PI);
+            context.strokeStyle = '#660000';
+            context.lineWidth = 2;
+            context.stroke();
+        }
+        
+        // 다운로드 함수들
+        function downloadBase() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawBase(tempCtx);
+            drawNeedle(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_base.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadTicks() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawTicks(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_ticks.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadTitle() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawTitle(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_title.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadDisplay() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            drawDisplay(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_display.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadCombined() {
+            const link = document.createElement('a');
+            link.download = 'tilt_servo_combined.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 초기 그리기
+        drawCompleteGauge();
+    </script>
+</body>
+</html>

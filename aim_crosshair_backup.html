@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 조준 에임 크로스헤어</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .specs {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            color: #ccc;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 13px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+        
+        .control-panel {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        
+        .slider-container {
+            margin: 10px 0;
+            color: #ccc;
+        }
+        
+        .slider {
+            width: 200px;
+            margin: 0 10px;
+        }
+        
+        .aim-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 조준 에임 크로스헤어</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">조준선과 방향 표시 - 기체는 별도 추가</p>
+        
+        <div class="canvas-container">
+            <canvas id="aimCanvas" width="600" height="600"></canvas>
+        </div>
+        
+        <div class="info" style="margin: 10px 0;">
+            <p style="color: #888; font-size: 12px;">Yaw 각도 표시용 간단한 십자가 에임</p>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">조준선:</span> 중앙 십자가 크로스헤어<br>
+            <span class="highlight">방향 표시:</span> FW(전진), BW(후진), L(좌), R(우) 표기<br>
+            <span class="highlight">개발자 통합:</span> 기체 이미지를 중앙에 추가하면 완성</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadAimCrosshair()">🎯 에임 크로스헤어 다운로드</button>
+            <button class="download-btn secondary" onclick="downloadTransparent()">💠 투명 배경 다운로드</button>
+        </div>
+        
+        <div class="specs">
+            <strong style="color: #00ff88;">🎯 조준 에임 구성:</strong><br><br>
+            
+            <div class="section-title">🎯 크로스헤어 구조</div>
+            <span class="highlight">• 중앙 십자가:</span> 정확한 조준점 표시<br>
+            <span class="highlight">• 수직/수평선:</span> 완벽한 직각 교차<br>
+            <span class="highlight">• 선명한 대비:</span> 흰색 조준선<br><br>
+            
+            <div class="section-title">🧭 방향 표시</div>
+            <span class="highlight">• FW (Forward):</span> 상단 전진 방향<br>
+            <span class="highlight">• BW (Backward):</span> 하단 후진 방향<br>
+            <span class="highlight">• R (Right):</span> 우측 오른쪽 방향<br>
+            <span class="highlight">• L (Left):</span> 좌측 왼쪽 방향<br><br>
+            
+            <div class="section-title">✈️ 활용 방법</div>
+            <span class="highlight">• 기체 배치:</span> 중앙 교차점에 항공기 이미지 추가<br>
+            <span class="highlight">• 투명 배경:</span> 다른 배경 위에 오버레이 가능<br>
+            <span class="highlight">• 크기 조절:</span> 슬라이더로 크로스헤어 크기 변경
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('aimCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 조준 설정
+        let crosshairSize = 100;
+        let lineWidth = 2;
+        
+        // 전체 조준 에임 그리기
+        function drawAimCrosshair() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 배경 (어두운 그라데이션)
+            const bgGradient = ctx.createRadialGradient(
+                canvas.width/2, canvas.height/2, 0,
+                canvas.width/2, canvas.height/2, canvas.width/2
+            );
+            bgGradient.addColorStop(0, '#2a2a2a');
+            bgGradient.addColorStop(0.7, '#1a1a1a');
+            bgGradient.addColorStop(1, '#0a0a0a');
+            
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawCrosshair();
+            drawDirectionLabels();
+        }
+        
+        // 크로스헤어 그리기 (각 방향으로 뻗은 선들)
+        function drawCrosshair() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const labelDistance = 180; // 글씨까지의 거리 (3배)
+            const lineStart = 180; // 중앙에서 시작점까지의 거리 (3배)
+            const lineEnd = 160; // 원 안쪽까지
+            
+            // 메탈 그레이 색상
+            ctx.strokeStyle = '#bbbbbb';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'square';
+            
+            // FW (상단) - 글씨에 닿게 길게
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY - lineStart);
+            ctx.lineTo(centerX, centerY - lineEnd);
+            ctx.stroke();
+            
+            // BW (하단) - 글씨에 닿게 길게
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY + lineStart);
+            ctx.lineTo(centerX, centerY + lineEnd);
+            ctx.stroke();
+            
+            // L (좌측) - 글씨에 닿게 길게
+            ctx.beginPath();
+            ctx.moveTo(centerX - lineStart, centerY);
+            ctx.lineTo(centerX - lineEnd, centerY);
+            ctx.stroke();
+            
+            // R (우측) - 글씨에 닿게 길게
+            ctx.beginPath();
+            ctx.moveTo(centerX + lineStart, centerY);
+            ctx.lineTo(centerX + lineEnd, centerY);
+            ctx.stroke();
+            
+            // 외곽 원 (4개 선을 감싸는 매우 흐린 회색 원)
+            ctx.strokeStyle = 'rgba(187, 187, 187, 0.15)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, lineStart, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // 중앙 점 (2배 크게) - 짙은 남색 그라데이션
+            const centerGradient = ctx.createRadialGradient(
+                centerX, centerY, 0,
+                centerX, centerY, 9
+            );
+            centerGradient.addColorStop(0, '#1a237e'); // 중앙: 짙은 남색
+            centerGradient.addColorStop(0.7, '#303f9f'); // 중간: 남색
+            centerGradient.addColorStop(1, '#0d1744'); // 외곽: 매우 짙은 남색
+            
+            ctx.fillStyle = centerGradient;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 9, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // 흰색 테두리
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 9, 0, 2 * Math.PI);
+            ctx.stroke();
+        }
+        
+        // 방향 라벨 그리기
+        function drawDirectionLabels() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const labelDistance = 210; // 원 밖으로 이동 (180px 원 + 30px 여백)
+            
+            ctx.fillStyle = '#bbbbbb';
+            ctx.font = 'bold 20px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            // 그림자 효과
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            ctx.shadowBlur = 4;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            
+            // FW (Forward) - 상단
+            ctx.fillText('FW', centerX, centerY - labelDistance);
+            
+            // BW (Backward) - 하단
+            ctx.fillText('BW', centerX, centerY + labelDistance);
+            
+            // R (Right) - 우측
+            ctx.fillText('R', centerX + labelDistance, centerY);
+            
+            // L (Left) - 좌측
+            ctx.fillText('L', centerX - labelDistance, centerY);
+            
+            // 그림자 초기화
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+        }
+        
+        // 슬라이더 제거로 이벤트 리스너 불필요
+        
+        // 다운로드 함수들
+        function downloadAimCrosshair() {
+            const link = document.createElement('a');
+            link.download = 'aim_crosshair_' + crosshairSize + 'px.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadTransparent() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 600;
+            tempCanvas.height = 600;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 투명 배경으로 크로스헤어만 그리기
+            drawTransparentCrosshair(tempCtx);
+            
+            const link = document.createElement('a');
+            link.download = 'transparent_crosshair_' + crosshairSize + 'px.png';
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 투명 배경 크로스헤어 그리기
+        function drawTransparentCrosshair(context) {
+            const centerX = 300; // tempCanvas 기준 (1.5배)
+            const centerY = 300;
+            const halfSize = crosshairSize / 2;
+            
+            const labelDist = 210; // 글씨까지의 거리 (원 밖으로)
+            const lineStart = 180; // 중앙에서 시작점까지의 거리 (3배)
+            const lineEnd = 160; // 원 안쪽까지
+            
+            // 메탈 그레이 색상
+            context.strokeStyle = '#bbbbbb';
+            context.lineWidth = 2;
+            context.lineCap = 'square';
+            
+            // FW (상단) - 글씨에 닿게 길게
+            context.beginPath();
+            context.moveTo(centerX, centerY - lineStart);
+            context.lineTo(centerX, centerY - lineEnd);
+            context.stroke();
+            
+            // BW (하단) - 글씨에 닿게 길게
+            context.beginPath();
+            context.moveTo(centerX, centerY + lineStart);
+            context.lineTo(centerX, centerY + lineEnd);
+            context.stroke();
+            
+            // L (좌측) - 글씨에 닿게 길게
+            context.beginPath();
+            context.moveTo(centerX - lineStart, centerY);
+            context.lineTo(centerX - lineEnd, centerY);
+            context.stroke();
+            
+            // R (우측) - 글씨에 닿게 길게
+            context.beginPath();
+            context.moveTo(centerX + lineStart, centerY);
+            context.lineTo(centerX + lineEnd, centerY);
+            context.stroke();
+            
+            // 외곽 원 (4개 선을 감싸는 매우 흐린 회색 원)
+            context.strokeStyle = 'rgba(187, 187, 187, 0.15)';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.arc(centerX, centerY, lineStart, 0, 2 * Math.PI);
+            context.stroke();
+            
+            // 중앙 점 (2배 크게) - 짙은 남색 그라데이션
+            const centerGradient = context.createRadialGradient(
+                centerX, centerY, 0,
+                centerX, centerY, 9
+            );
+            centerGradient.addColorStop(0, '#1a237e'); // 중앙: 짙은 남색
+            centerGradient.addColorStop(0.7, '#303f9f'); // 중간: 남색
+            centerGradient.addColorStop(1, '#0d1744'); // 외곽: 매우 짙은 남색
+            
+            context.fillStyle = centerGradient;
+            context.beginPath();
+            context.arc(centerX, centerY, 9, 0, 2 * Math.PI);
+            context.fill();
+            
+            // 흰색 테두리
+            context.strokeStyle = '#ffffff';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.arc(centerX, centerY, 9, 0, 2 * Math.PI);
+            context.stroke();
+            
+            // 방향 라벨 그리기
+            
+            context.fillStyle = '#bbbbbb';
+            context.font = 'bold 30px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            
+            // 그림자 효과
+            context.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            context.shadowBlur = 4;
+            context.shadowOffsetX = 2;
+            context.shadowOffsetY = 2;
+            
+            // FW (Forward) - 상단
+            context.fillText('FW', centerX, centerY - labelDist);
+            
+            // BW (Backward) - 하단
+            context.fillText('BW', centerX, centerY + labelDist);
+            
+            // R (Right) - 우측
+            context.fillText('R', centerX + labelDist, centerY);
+            
+            // L (Left) - 좌측
+            context.fillText('L', centerX - labelDist, centerY);
+        }
+        
+        // 초기 그리기
+        drawAimCrosshair();
+    </script>
+</body>
+</html>

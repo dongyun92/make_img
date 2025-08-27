@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 계기판 스타일 고도 게이지</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .canvas-container {
+            position: relative;
+            display: inline-block;
+            margin: 10px;
+        }
+        
+        canvas {
+            background: transparent;
+            border: 1px dashed #333;
+            border-radius: 10px;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 600px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .download-btn.tertiary {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+        
+        .download-btn.tertiary:hover {
+            background: linear-gradient(135deg, #e55527, #cc4722);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+        
+        .specs {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            color: #ccc;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+            font-size: 13px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+        
+        .control-panel {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #333;
+        }
+        
+        .slider-container {
+            margin: 10px 0;
+            color: #ccc;
+        }
+        
+        .slider {
+            width: 200px;
+            margin: 0 10px;
+        }
+        
+        .altitude-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 계기판 스타일 고도 게이지</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">AGL (Above Ground Level) 세로형 고도 표시계</p>
+        
+        <div class="canvas-container">
+            <canvas id="altitudeCanvas" width="200" height="400"></canvas>
+        </div>
+        
+        <div class="control-panel">
+            <div class="slider-container">
+                <label>현재 고도: <span class="altitude-value" id="currentAltitude">30 FT</span></label><br>
+                <input type="range" id="altitudeSlider" class="slider" min="0" max="100" value="30">
+            </div>
+            <div class="slider-container">
+                <label>목표 고도: <span class="altitude-value" id="targetAltitude">0 FT</span></label><br>
+                <input type="range" id="targetSlider" class="slider" min="0" max="100" value="0">
+            </div>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">고도 표시:</span> AGL 기준 세로형 스케일<br>
+            <span class="highlight">포인터:</span> 현재 고도 위치 삼각형 지시자<br>
+            <span class="highlight">개발자 통합:</span> 고도 값만 업데이트하면 자동 포인터 이동</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadAltitudeGauge()">✈️ 완전한 고도 게이지</button>
+            <button class="download-btn secondary" onclick="downloadEmptyGauge()">📐 빈 게이지 템플릿</button>
+            <button class="download-btn tertiary" onclick="downloadArrowOnly()">➤ 화살표만</button>
+        </div>
+        
+        <div class="specs">
+            <strong style="color: #00ff88;">✈️ 고도 게이지 구성:</strong><br><br>
+            
+            <div class="section-title">📏 스케일 구조</div>
+            <span class="highlight">• 세로형 막대:</span> 0-100 FT 범위<br>
+            <span class="highlight">• 눈금 표시:</span> 10 FT 간격 주요 눈금<br>
+            <span class="highlight">• 5 FT 간격:</span> 보조 눈금 표시<br><br>
+            
+            <div class="section-title">🎯 포인터 시스템</div>
+            <span class="highlight">• 삼각형 화살표:</span> 오른쪽 방향 포인터<br>
+            <span class="highlight">• 실시간 추적:</span> 고도 변화에 따른 자동 이동<br>
+            <span class="highlight">• 하이라이트:</span> 현재 위치 강조 표시<br><br>
+            
+            <div class="section-title">📋 표시 정보</div>
+            <span class="highlight">• 상단 수치:</span> 현재 고도 (예: "30 FT")<br>
+            <span class="highlight">• 하단 수치:</span> 목표/기준 고도 (예: "00 FT")<br>
+            <span class="highlight">• AGL 표시:</span> Above Ground Level 기준<br>
+            <span class="highlight">• 사선 패턴:</span> 지면 레벨 표시
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('altitudeCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 고도 설정
+        let currentAltitude = 30; // 0-100 FT
+        let targetAltitude = 0; // 목표 고도
+        
+        // 전체 고도 게이지 그리기
+        function drawAltitudeGauge() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawGaugeFrame();
+            drawScale();
+            drawPointer();
+            drawDigitalDisplays();
+            drawGroundPattern();
+        }
+        
+        // 게이지 프레임 그리기
+        function drawGaugeFrame() {
+            const centerX = canvas.width / 2;
+            const frameW = 60;
+            const frameH = 200; // 높이를 절반으로 줄임
+            const frameY = 80;
+            
+            // 메인 프레임 (세로 막대)
+            const frameGradient = ctx.createLinearGradient(
+                centerX - frameW/2, frameY,
+                centerX + frameW/2, frameY + frameH
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.3, '#333333');
+            frameGradient.addColorStop(0.7, '#222222');
+            frameGradient.addColorStop(1, '#111111');
+            
+            ctx.fillStyle = frameGradient;
+            ctx.beginPath();
+            ctx.roundRect(centerX - frameW/2, frameY, frameW, frameH, 4);
+            ctx.fill();
+            
+            // 프레임 테두리
+            ctx.strokeStyle = '#666666';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(centerX - frameW/2, frameY, frameW, frameH, 4);
+            ctx.stroke();
+        }
+        
+        // 스케일 눈금 그리기
+        function drawScale() {
+            const centerX = canvas.width / 2;
+            const frameW = 60;
+            const scaleX = centerX + frameW/2; // 오른쪽 테두리 위치
+            const scaleY = 80;
+            const scaleH = 200; // 높이를 절반으로 줄임
+            
+            ctx.strokeStyle = '#cccccc';
+            
+            // 주요 눈금 (20 FT 간격으로 변경 - 절반으로 줄임)
+            for (let i = 0; i <= 5; i++) {
+                const y = scaleY + scaleH - (i / 5) * scaleH;
+                
+                // 주요 눈금선 (오른쪽 테두리에서 안쪽으로)
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(scaleX - 15, y);
+                ctx.lineTo(scaleX, y);
+                ctx.stroke();
+            }
+            
+            // 보조 눈금 (10 FT 간격)
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 10; i++) {
+                if (i % 2 !== 0) { // 홀수만 (10, 30, 50, 70, 90)
+                    const altitude = i * 10;
+                    const y = scaleY + scaleH - (altitude / 100) * scaleH;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(scaleX - 10, y);
+                    ctx.lineTo(scaleX, y);
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        // 포인터 (삼각형 화살표) 그리기
+        function drawPointer() {
+            const centerX = canvas.width / 2;
+            const scaleY = 80;
+            const scaleH = 200; // 높이를 절반으로 줄임
+            
+            // 현재 고도에 따른 포인터 위치 계산
+            const pointerY = scaleY + scaleH - (currentAltitude / 100) * scaleH;
+            const pointerX = centerX + 35;
+            
+            // 포인터 배경 (그림자 효과) - 왼쪽 방향
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(pointerX + 17, pointerY + 2); // 오른쪽 끝
+            ctx.lineTo(pointerX + 2, pointerY + 7);  // 왼쪽 뾰족한 부분
+            ctx.lineTo(pointerX + 17, pointerY + 12); // 오른쪽 끝
+            ctx.closePath();
+            ctx.fill();
+            
+            // 메인 포인터 (삼각형) - 왼쪽 방향
+            const pointerGradient = ctx.createLinearGradient(
+                pointerX, pointerY,
+                pointerX + 15, pointerY + 10
+            );
+            pointerGradient.addColorStop(0, '#ffffff');
+            pointerGradient.addColorStop(0.5, '#cccccc');
+            pointerGradient.addColorStop(1, '#888888');
+            
+            ctx.fillStyle = pointerGradient;
+            ctx.beginPath();
+            ctx.moveTo(pointerX + 15, pointerY);     // 오른쪽 끝 위
+            ctx.lineTo(pointerX, pointerY + 5);      // 왼쪽 뾰족한 부분 (중앙)
+            ctx.lineTo(pointerX + 15, pointerY + 10); // 오른쪽 끝 아래
+            ctx.closePath();
+            ctx.fill();
+            
+            // 포인터 테두리
+            ctx.strokeStyle = '#333333';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pointerX + 15, pointerY);
+            ctx.lineTo(pointerX, pointerY + 5);
+            ctx.lineTo(pointerX + 15, pointerY + 10);
+            ctx.closePath();
+            ctx.stroke();
+        }
+        
+        // 디지털 표시부 그리기
+        function drawDigitalDisplays() {
+            const centerX = canvas.width / 2;
+            const frameY = 80;
+            const frameH = 200;
+            const patternY = frameY + frameH; // 게이지에 착 붙게
+            const patternH = 20;
+            
+            // 상단 최대 고도 표시 (고정값 3,000 FT, 회색) - 작은 크기
+            ctx.fillStyle = '#888888';
+            ctx.font = 'bold 28px "SF Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('3000', centerX + 35, 65); // 숫자만 우측 정렬
+            
+            ctx.font = 'bold 20px "SF Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('FT', centerX + 40, 65); // FT를 숫자 바로 옆에 배치
+            
+            // 하단 실시간 현재 고도 표시 (빗금 박스 아래 중앙에 흰색) - 큰 크기
+            const currentAltStr = currentAltitude.toString().padStart(4, '0'); // 4자리로 패딩
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px "SF Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(currentAltStr, centerX + 35, patternY + patternH + 30); // 숫자만 우측 정렬
+            
+            ctx.font = 'bold 22px "SF Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('FT', centerX + 40, patternY + patternH + 30); // FT를 숫자 바로 옆에
+            
+            // AGL 표시를 현재 고도 아래 (크기 키움)
+            ctx.fillStyle = '#888888';
+            ctx.font = 'bold 22px "SF Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('AGL', centerX, patternY + patternH + 55);
+        }
+        
+        // 지면 패턴 그리기
+        function drawGroundPattern() {
+            const centerX = canvas.width / 2;
+            const frameY = 80;
+            const frameH = 200;
+            const patternY = frameY + frameH; // 게이지 프레임에 착 붙게 (간격 제거)
+            const patternW = 60; // 스케일 프레임과 동일한 폭
+            const patternH = 20;
+            const rectX = centerX - patternW/2;
+            
+            // 정확한 네모 배경 (테두리 없음)
+            ctx.fillStyle = '#333333';
+            ctx.fillRect(rectX, patternY, patternW, patternH);
+            
+            // 클리핑 영역 설정 (네모 박스 안에서만 그리기)
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(rectX, patternY, patternW, patternH);
+            ctx.clip();
+            
+            // 사선 빗금 패턴
+            ctx.strokeStyle = '#555555';
+            ctx.lineWidth = 1.5;
+            
+            // 좌상단에서 우하단으로 가는 대각선들 (6픽셀 간격)
+            const spacing = 6;
+            const totalLength = patternW + patternH; // 대각선이 커버할 전체 길이
+            
+            for (let i = -patternH; i <= totalLength; i += spacing) {
+                ctx.beginPath();
+                ctx.moveTo(rectX + i, patternY);
+                ctx.lineTo(rectX + i + patternH, patternY + patternH);
+                ctx.stroke();
+            }
+            
+            ctx.restore(); // 클리핑 해제
+        }
+        
+        // 슬라이더 이벤트 리스너
+        document.getElementById('altitudeSlider').addEventListener('input', function(e) {
+            currentAltitude = parseInt(e.target.value);
+            document.getElementById('currentAltitude').textContent = currentAltitude.toString().padStart(4, '0') + ' FT';
+            drawAltitudeGauge();
+        });
+        
+        document.getElementById('targetSlider').addEventListener('input', function(e) {
+            targetAltitude = parseInt(e.target.value);
+            document.getElementById('targetAltitude').textContent = targetAltitude + ' FT';
+            drawAltitudeGauge();
+        });
+        
+        // 다운로드 함수들
+        // 컨텐츠 바운딩 박스 계산
+        function getContentBounds() {
+            // 세로 게이지 + 디스플레이 + 지면 패턴 영역
+            const frameW = 60;
+            const frameH = 200;
+            const displayW = 120;
+            const patternH = 80;
+            const margin = 20;
+            
+            const totalW = Math.max(frameW, displayW) + margin * 2;
+            const totalH = frameH + patternH + margin * 2;
+            
+            return {
+                width: totalW,
+                height: totalH,
+                offsetX: (canvas.width - totalW) / 2,
+                offsetY: (canvas.height - totalH) / 2
+            };
+        }
+        
+        // 컨텐츠 영역만 크롭해서 다운로드
+        function downloadCroppedContent(sourceCanvas, filename) {
+            const bounds = getContentBounds();
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = bounds.width;
+            tempCanvas.height = bounds.height;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 원본 캔버스에서 컨텐츠 영역만 복사
+            tempCtx.drawImage(
+                sourceCanvas,
+                bounds.offsetX, bounds.offsetY, bounds.width, bounds.height,
+                0, 0, bounds.width, bounds.height
+            );
+            
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        function downloadAltitudeGauge() {
+            downloadCroppedContent(canvas, 'altitude_gauge_' + currentAltitude + 'ft.png');
+        }
+        
+        function downloadEmptyGauge() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 200;
+            tempCanvas.height = 400;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 빈 게이지 틀만 그리기 (화살표 없고 실시간 숫자 없음)
+            drawEmptyGaugeTemplate(tempCtx);
+            
+            // 컨텐츠 크기에 맞춰 크롭
+            downloadCroppedContent(tempCanvas, 'altitude_gauge_template.png');
+        }
+        
+        function downloadArrowOnly() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 200;
+            tempCanvas.height = 400;
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            // 기존 drawArrowOnly 함수로 화살표 그리기
+            drawArrowOnly(tempCtx);
+            
+            // 화살표가 그려진 실제 위치 찾기
+            const centerX = 100;
+            const scaleY = 80;
+            const scaleH = 200;
+            const pointerY = scaleY + scaleH/2; // 중앙 위치
+            const pointerX = centerX + 35;
+            
+            // 화살표 영역만 크롭 (실제 화살표 위치 기준)
+            const arrowW = 20;
+            const arrowH = 15;
+            const margin = 3;
+            
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = arrowW + margin * 2;
+            cropCanvas.height = arrowH + margin * 2;
+            const cropCtx = cropCanvas.getContext('2d');
+            
+            // 화살표 영역만 복사
+            cropCtx.drawImage(
+                tempCanvas,
+                pointerX - margin, pointerY - margin, arrowW + margin * 2, arrowH + margin * 2,
+                0, 0, arrowW + margin * 2, arrowH + margin * 2
+            );
+            
+            const link = document.createElement('a');
+            link.download = 'altitude_arrow_only.png';
+            link.href = cropCanvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 화살표만 그리는 함수
+        function drawArrowOnly(context) {
+            const centerX = 100; // tempCanvas 기준
+            const scaleY = 80;
+            const scaleH = 200;
+            
+            // 화살표를 중앙에 고정 (50% 위치)
+            const pointerY = scaleY + scaleH/2; // 중앙 위치
+            const pointerX = centerX + 35;
+            
+            // 포인터 배경 (그림자 효과) - 왼쪽 방향
+            context.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            context.beginPath();
+            context.moveTo(pointerX + 17, pointerY + 2); // 오른쪽 끝
+            context.lineTo(pointerX + 2, pointerY + 7);  // 왼쪽 뾰족한 부분
+            context.lineTo(pointerX + 17, pointerY + 12); // 오른쪽 끝
+            context.closePath();
+            context.fill();
+            
+            // 메인 포인터 (삼각형) - 왼쪽 방향
+            const pointerGradient = context.createLinearGradient(
+                pointerX, pointerY,
+                pointerX + 15, pointerY + 10
+            );
+            pointerGradient.addColorStop(0, '#ffffff');
+            pointerGradient.addColorStop(0.5, '#cccccc');
+            pointerGradient.addColorStop(1, '#888888');
+            
+            context.fillStyle = pointerGradient;
+            context.beginPath();
+            context.moveTo(pointerX + 15, pointerY);     // 오른쪽 끝 위
+            context.lineTo(pointerX, pointerY + 5);      // 왼쪽 뾰족한 부분 (중앙)
+            context.lineTo(pointerX + 15, pointerY + 10); // 오른쪽 끝 아래
+            context.closePath();
+            context.fill();
+            
+            // 포인터 테두리
+            context.strokeStyle = '#333333';
+            context.lineWidth = 1;
+            context.beginPath();
+            context.moveTo(pointerX + 15, pointerY);
+            context.lineTo(pointerX, pointerY + 5);
+            context.lineTo(pointerX + 15, pointerY + 10);
+            context.closePath();
+            context.stroke();
+        }
+        
+        // 빈 게이지 템플릿 (화살표 없고 실시간 숫자 없음)
+        function drawEmptyGaugeTemplate(context) {
+            const centerX = 100; // tempCanvas 기준
+            const frameW = 60;
+            const frameH = 200; // 높이를 절반으로 줄임
+            const frameY = 80;
+            
+            // 메인 프레임
+            const frameGradient = context.createLinearGradient(
+                centerX - frameW/2, frameY,
+                centerX + frameW/2, frameY + frameH
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.3, '#333333');
+            frameGradient.addColorStop(0.7, '#222222');
+            frameGradient.addColorStop(1, '#111111');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(centerX - frameW/2, frameY, frameW, frameH, 4);
+            context.fill();
+            
+            // 프레임 테두리
+            context.strokeStyle = '#666666';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.roundRect(centerX - frameW/2, frameY, frameW, frameH, 4);
+            context.stroke();
+            
+            // 스케일 눈금 (오른쪽 테두리)
+            const scaleX = centerX + frameW/2; // 오른쪽 테두리
+            const scaleH = 200; // 높이를 절반으로 줄임
+            const scaleY = 80;
+            
+            context.strokeStyle = '#cccccc';
+            
+            // 주요 눈금 (20 FT 간격으로 변경 - 절반으로 줄임)
+            for (let i = 0; i <= 5; i++) {
+                const y = scaleY + scaleH - (i / 5) * scaleH;
+                
+                // 주요 눈금선 (오른쪽 테두리에서 안쪽으로)
+                context.lineWidth = 2;
+                context.beginPath();
+                context.moveTo(scaleX - 15, y);
+                context.lineTo(scaleX, y);
+                context.stroke();
+            }
+            
+            // 보조 눈금 (10 FT 간격)
+            context.lineWidth = 1;
+            for (let i = 0; i <= 10; i++) {
+                if (i % 2 !== 0) { // 홀수만 (10, 30, 50, 70, 90)
+                    const altitude = i * 10;
+                    const y = scaleY + scaleH - (altitude / 100) * scaleH;
+                    
+                    context.beginPath();
+                    context.moveTo(scaleX - 10, y);
+                    context.lineTo(scaleX, y);
+                    context.stroke();
+                }
+            }
+            
+            // 지면 패턴
+            const patternY = frameY + frameH; // 게이지에 착 붙게
+            const patternW = 60; // 스케일 프레임과 동일한 폭
+            const patternH = 20;
+            const rectX = centerX - patternW/2;
+            
+            // 정확한 네모 배경 (테두리 없음)
+            context.fillStyle = '#333333';
+            context.fillRect(rectX, patternY, patternW, patternH);
+            
+            // 클리핑 영역 설정 (네모 박스 안에서만 그리기)
+            context.save();
+            context.beginPath();
+            context.rect(rectX, patternY, patternW, patternH);
+            context.clip();
+            
+            // 사선 빗금 패턴
+            context.strokeStyle = '#555555';
+            context.lineWidth = 1.5;
+            
+            // 좌상단에서 우하단으로 가는 대각선들 (6픽셀 간격)
+            const spacing = 6;
+            const totalLength = patternW + patternH; // 대각선이 커버할 전체 길이
+            
+            for (let i = -patternH; i <= totalLength; i += spacing) {
+                context.beginPath();
+                context.moveTo(rectX + i, patternY);
+                context.lineTo(rectX + i + patternH, patternY + patternH);
+                context.stroke();
+            }
+            
+            context.restore(); // 클리핑 해제
+            
+            // 상단 최대 고도 표시 (고정값 3,000 FT, 회색) - HTML과 동일한 크기
+            context.fillStyle = '#888888';
+            context.font = 'bold 28px "SF Mono", monospace';
+            context.textAlign = 'right';
+            context.fillText('3000', centerX + 35, 65); // 숫자만 우측 정렬
+            
+            context.font = 'bold 20px "SF Mono", monospace';
+            context.textAlign = 'left';
+            context.fillText('FT', centerX + 40, 65); // FT를 숫자 바로 옆에 배치
+            
+            // 하단 실시간 현재 고도 표시 (숫자 없이 FT만) - HTML과 동일한 크기
+            context.fillStyle = '#ffffff';
+            context.font = 'bold 22px "SF Mono", monospace';
+            context.textAlign = 'left';
+            context.fillText('FT', centerX + 40, patternY + patternH + 30); // FT만
+            
+            // AGL 표시를 현재 고도 아래 - HTML과 동일한 크기
+            context.fillStyle = '#888888';
+            context.font = 'bold 22px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.fillText('AGL', centerX, patternY + patternH + 55);
+        }
+        
+        // 기존 빈 게이지 프레임만 그리는 함수 (호환성 유지)
+        function drawEmptyGaugeFrame(context) {
+            const centerX = 100; // tempCanvas 기준
+            const frameW = 60;
+            const frameH = 200; // 높이를 절반으로 줄임
+            const frameY = 80;
+            
+            // 메인 프레임
+            const frameGradient = context.createLinearGradient(
+                centerX - frameW/2, frameY,
+                centerX + frameW/2, frameY + frameH
+            );
+            frameGradient.addColorStop(0, '#555555');
+            frameGradient.addColorStop(0.3, '#333333');
+            frameGradient.addColorStop(0.7, '#222222');
+            frameGradient.addColorStop(1, '#111111');
+            
+            context.fillStyle = frameGradient;
+            context.beginPath();
+            context.roundRect(centerX - frameW/2, frameY, frameW, frameH, 4);
+            context.fill();
+            
+            // 프레임 테두리
+            context.strokeStyle = '#666666';
+            context.lineWidth = 2;
+            context.beginPath();
+            context.roundRect(centerX - frameW/2, frameY, frameW, frameH, 4);
+            context.stroke();
+            
+            // 기본 스케일 라인만 (오른쪽 테두리)
+            const emptyFrameW = 60;
+            const scaleX = centerX + emptyFrameW/2; // 오른쪽 테두리
+            const scaleH = 200; // 높이를 절반으로 줄임
+            const scaleY = 80;
+            
+            context.strokeStyle = '#444444';
+            context.lineWidth = 1;
+            
+            for (let i = 0; i <= 5; i++) {
+                const y = scaleY + scaleH - (i / 5) * scaleH;
+                context.beginPath();
+                context.moveTo(scaleX - 15, y);
+                context.lineTo(scaleX, y);
+                context.stroke();
+            }
+            
+            // AGL 라벨 (위치 자동 계산)
+            const gaugeFrameY = 80;
+            const gaugeFrameH = 200;
+            const gaugePatternY = gaugeFrameY + gaugeFrameH + 5;
+            const gaugePatternH = 20;
+            const aglY = gaugePatternY + gaugePatternH + 15;
+            
+            context.fillStyle = '#888888';
+            context.font = '12px "SF Mono", monospace';
+            context.textAlign = 'center';
+            context.fillText('AGL', centerX, aglY);
+        }
+        
+        // 초기 그리기
+        drawAltitudeGauge();
+    </script>
+</body>
+</html>

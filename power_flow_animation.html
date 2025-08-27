@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 전력계통 흐름 애니메이션</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+            max-width: 1200px;
+        }
+        
+        .aircraft-container {
+            position: relative;
+            display: inline-block;
+            margin: 20px;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+        
+        .aircraft-canvas {
+            background: #000;
+            border-radius: 10px;
+            border: 2px solid #444;
+        }
+        
+        .controls-panel {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #333;
+        }
+        
+        .power-btn {
+            background: linear-gradient(135deg, #333, #555);
+            color: #ccc;
+            border: 2px solid #555;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            min-width: 120px;
+        }
+        
+        .power-btn:hover {
+            background: linear-gradient(135deg, #555, #777);
+            border-color: #777;
+            color: #fff;
+        }
+        
+        .power-btn.active {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+        
+        .power-btn.active:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+        }
+        
+        .capture-panel {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .capture-btn {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .capture-btn:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .capture-btn.recording {
+            background: linear-gradient(135deg, #ff0040, #cc0033);
+            box-shadow: 0 4px 15px rgba(255, 0, 64, 0.3);
+        }
+        
+        .frames-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 30px 0;
+            max-width: 1000px;
+        }
+        
+        .frame-item {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .frame-canvas {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            background: #000;
+            max-width: 150px;
+            max-height: 150px;
+        }
+        
+        .frame-info {
+            color: #00ff88;
+            font-size: 11px;
+            margin-top: 5px;
+            font-family: 'SF Mono', monospace;
+        }
+        
+        .download-frame {
+            background: linear-gradient(135deg, #ff6b35, #e55527);
+            color: #fff;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+        
+        .status-info {
+            color: #00ff88;
+            font-size: 14px;
+            margin: 15px 0;
+            font-family: 'SF Mono', monospace;
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #333;
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 800px;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: left;
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: #4a90e2;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 전력계통 흐름 애니메이션</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">전력 버튼으로 각 계통의 전력 흐름을 제어하고 10프레임 캡처</p>
+        
+        <div class="aircraft-container">
+            <canvas id="aircraftCanvas" class="aircraft-canvas" width="800" height="600"></canvas>
+        </div>
+        
+        <div class="controls-panel">
+            <button class="power-btn" id="batteryBtn" onclick="togglePowerSystem('battery')">
+                🔋 배터리
+            </button>
+            <button class="power-btn" id="motor1Btn" onclick="togglePowerSystem('motor1')">
+                ⚡ 모터1 (앞좌)
+            </button>
+            <button class="power-btn" id="motor2Btn" onclick="togglePowerSystem('motor2')">
+                ⚡ 모터2 (앞우)
+            </button>
+            <button class="power-btn" id="motor3Btn" onclick="togglePowerSystem('motor3')">
+                ⚡ 모터3 (뒤좌)
+            </button>
+            <button class="power-btn" id="motor4Btn" onclick="togglePowerSystem('motor4')">
+                ⚡ 모터4 (뒤우)
+            </button>
+            <button class="power-btn" id="allSystemsBtn" onclick="toggleAllSystems()">
+                🎛️ 전체계통
+            </button>
+        </div>
+        
+        <div class="capture-panel">
+            <button class="capture-btn" onclick="startFrameCapture()">📸 10프레임 캡처 시작</button>
+            <button class="capture-btn" onclick="downloadAllFrames()">💾 모든 프레임 다운로드</button>
+            <button class="capture-btn" onclick="clearFrames()">🗑️ 프레임 초기화</button>
+        </div>
+        
+        <div class="status-info" id="statusInfo">
+            전력계통 버튼을 눌러 전력 흐름을 활성화하고 프레임 캡처를 시작하세요
+        </div>
+        
+        <div class="frames-preview" id="framesPreview">
+            <!-- 캡처된 프레임들이 여기에 표시됩니다 -->
+        </div>
+        
+        <div class="info">
+            <strong style="color: #00ff88;">⚡ 전력계통 흐름 시뮬레이션:</strong><br><br>
+            
+            <div class="section-title">🔋 전력 흐름 방식</div>
+            <span class="highlight">• 배터리:</span> 중앙 전력 공급원 (검은 원)<br>
+            <span class="highlight">• 전력선:</span> 동적 전력 흐름 애니메이션<br>
+            <span class="highlight">• 모터:</span> 4개 로터별 독립 제어<br>
+            <span class="highlight">• 상태 표시:</span> 활성/비활성 시각적 피드백<br><br>
+            
+            <div class="section-title">🎛️ 제어 방법</div>
+            <span class="highlight">1. 개별 제어:</span> 각 모터별 전력 온/오프<br>
+            <span class="highlight">2. 전체 제어:</span> 모든 계통 동시 제어<br>
+            <span class="highlight">3. 상태 확인:</span> 버튼 색상으로 활성 상태 표시<br><br>
+            
+            <div class="section-title">📸 캡처 기능</div>
+            <span class="highlight">• 10프레임 자동:</span> 1초 간격으로 10개 프레임 캡처<br>
+            <span class="highlight">• 실시간 미리보기:</span> 캡처된 프레임 즉시 표시<br>
+            <span class="highlight">• 개별/일괄 다운로드:</span> 프레임별 또는 전체 다운로드<br>
+            <span class="highlight">• 애니메이션 상태:</span> 전력 흐름이 포함된 상태로 캡처
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('aircraftCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 전력 시스템 상태
+        let powerSystems = {
+            battery: true,
+            motor1: false,
+            motor2: false,
+            motor3: false,
+            motor4: false
+        };
+        
+        // 애니메이션 상태
+        let animationFrame = 0;
+        let isAnimating = true;
+        let capturedFrames = [];
+        let isCapturing = false;
+        
+        // 항공기 이미지 로드
+        const aircraftImg = new Image();
+        aircraftImg.src = 'ref_img/기체.png';
+        
+        // 항공기 구성 요소 위치 정의
+        const components = {
+            battery: { x: 400, y: 280 }, // 중앙 배터리
+            motor1: { x: 250, y: 150 },  // 앞좌 모터
+            motor2: { x: 550, y: 150 },  // 앞우 모터
+            motor3: { x: 250, y: 450 },  // 뒤좌 모터
+            motor4: { x: 550, y: 450 }   // 뒤우 모터
+        };
+        
+        // 전력선 경로 정의
+        const powerPaths = {
+            motor1: [
+                { x: 400, y: 280 }, { x: 380, y: 250 }, { x: 320, y: 200 }, { x: 250, y: 150 }
+            ],
+            motor2: [
+                { x: 400, y: 280 }, { x: 420, y: 250 }, { x: 480, y: 200 }, { x: 550, y: 150 }
+            ],
+            motor3: [
+                { x: 400, y: 280 }, { x: 380, y: 350 }, { x: 320, y: 400 }, { x: 250, y: 450 }
+            ],
+            motor4: [
+                { x: 400, y: 280 }, { x: 420, y: 350 }, { x: 480, y: 400 }, { x: 550, y: 450 }
+            ]
+        };
+        
+        // 메인 그리기 함수
+        function drawAircraft() {
+            // 배경 클리어
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 배경 그라데이션
+            const bgGradient = ctx.createRadialGradient(
+                canvas.width/2, canvas.height/2, 0,
+                canvas.width/2, canvas.height/2, Math.max(canvas.width, canvas.height)/2
+            );
+            bgGradient.addColorStop(0, '#1a1a1a');
+            bgGradient.addColorStop(1, '#0a0a0a');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 항공기 기본 이미지 그리기
+            if (aircraftImg.complete) {
+                const scale = 0.7;
+                const imgW = aircraftImg.width * scale;
+                const imgH = aircraftImg.height * scale;
+                const imgX = (canvas.width - imgW) / 2;
+                const imgY = (canvas.height - imgH) / 2;
+                
+                ctx.globalAlpha = 0.8;
+                ctx.drawImage(aircraftImg, imgX, imgY, imgW, imgH);
+                ctx.globalAlpha = 1;
+            }
+            
+            // 전력 흐름 그리기
+            drawPowerFlows();
+            
+            // 구성 요소 그리기
+            drawComponents();
+            
+            // 애니메이션 프레임 증가
+            animationFrame += 0.05;
+        }
+        
+        // 전력 흐름 그리기
+        function drawPowerFlows() {
+            Object.keys(powerPaths).forEach(motorKey => {
+                if (powerSystems[motorKey] && powerSystems.battery) {
+                    drawPowerFlow(powerPaths[motorKey], motorKey);
+                }
+            });
+        }
+        
+        // 개별 전력 흐름 그리기
+        function drawPowerFlow(path, motorKey) {
+            const segments = 20; // 전력 흐름 세그먼트 수
+            const flowSpeed = 0.1;
+            
+            ctx.strokeStyle = '#00ff88';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            
+            // 기본 전력선 그리기
+            ctx.globalAlpha = 0.3;
+            ctx.beginPath();
+            ctx.moveTo(path[0].x, path[0].y);
+            for (let i = 1; i < path.length; i++) {
+                ctx.lineTo(path[i].x, path[i].y);
+            }
+            ctx.stroke();
+            
+            // 흐르는 전력 효과
+            for (let i = 0; i < 3; i++) {
+                const offset = (animationFrame + i * 0.3) % 1;
+                drawFlowingPower(path, offset, motorKey);
+            }
+            
+            ctx.globalAlpha = 1;
+        }
+        
+        // 흐르는 전력 효과
+        function drawFlowingPower(path, offset, motorKey) {
+            const totalLength = getTotalPathLength(path);
+            const currentLength = totalLength * offset;
+            
+            let accumulatedLength = 0;
+            let currentPoint = null;
+            
+            for (let i = 0; i < path.length - 1; i++) {
+                const segmentLength = getDistance(path[i], path[i + 1]);
+                
+                if (accumulatedLength + segmentLength >= currentLength) {
+                    const segmentOffset = (currentLength - accumulatedLength) / segmentLength;
+                    currentPoint = {
+                        x: path[i].x + (path[i + 1].x - path[i].x) * segmentOffset,
+                        y: path[i].y + (path[i + 1].y - path[i].y) * segmentOffset
+                    };
+                    break;
+                }
+                accumulatedLength += segmentLength;
+            }
+            
+            if (currentPoint) {
+                // 전력 입자 그리기
+                const gradient = ctx.createRadialGradient(
+                    currentPoint.x, currentPoint.y, 0,
+                    currentPoint.x, currentPoint.y, 8
+                );
+                gradient.addColorStop(0, '#00ffff');
+                gradient.addColorStop(0.5, '#00ff88');
+                gradient.addColorStop(1, 'transparent');
+                
+                ctx.fillStyle = gradient;
+                ctx.globalAlpha = 0.8;
+                ctx.beginPath();
+                ctx.arc(currentPoint.x, currentPoint.y, 6, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+        
+        // 구성 요소 그리기
+        function drawComponents() {
+            // 배터리 그리기
+            drawBattery();
+            
+            // 모터들 그리기
+            Object.keys(components).forEach(key => {
+                if (key !== 'battery') {
+                    drawMotor(key);
+                }
+            });
+        }
+        
+        // 배터리 그리기
+        function drawBattery() {
+            const pos = components.battery;
+            const isActive = powerSystems.battery;
+            
+            // 배터리 외곽
+            ctx.fillStyle = isActive ? '#00ff88' : '#666666';
+            ctx.strokeStyle = isActive ? '#ffffff' : '#999999';
+            ctx.lineWidth = 3;
+            
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 25, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+            
+            // 배터리 아이콘
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🔋', pos.x, pos.y);
+            
+            // 활성 상태 글로우 효과
+            if (isActive) {
+                ctx.shadowColor = '#00ff88';
+                ctx.shadowBlur = 15;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 30, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+        }
+        
+        // 모터 그리기
+        function drawMotor(motorKey) {
+            const pos = components[motorKey];
+            const isActive = powerSystems[motorKey] && powerSystems.battery;
+            
+            // 모터 베이스
+            ctx.fillStyle = isActive ? '#ffaa00' : '#444444';
+            ctx.strokeStyle = isActive ? '#ffffff' : '#666666';
+            ctx.lineWidth = 2;
+            
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 20, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+            
+            // 회전 프로펠러 (활성 상태일 때)
+            if (isActive) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                
+                const rotation = animationFrame * 5; // 빠른 회전
+                ctx.save();
+                ctx.translate(pos.x, pos.y);
+                ctx.rotate(rotation);
+                
+                // 프로펠러 블레이드
+                for (let i = 0; i < 4; i++) {
+                    ctx.save();
+                    ctx.rotate((Math.PI / 2) * i);
+                    ctx.beginPath();
+                    ctx.moveTo(-15, 0);
+                    ctx.lineTo(15, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                
+                ctx.restore();
+                
+                // 모터 글로우 효과
+                ctx.shadowColor = '#ffaa00';
+                ctx.shadowBlur = 10;
+                ctx.globalAlpha = 0.3;
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 25, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+            
+            // 모터 번호 표시
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px SF Mono';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const motorNum = motorKey.replace('motor', '');
+            ctx.fillText(motorNum, pos.x, pos.y);
+        }
+        
+        // 유틸리티 함수들
+        function getTotalPathLength(path) {
+            let total = 0;
+            for (let i = 0; i < path.length - 1; i++) {
+                total += getDistance(path[i], path[i + 1]);
+            }
+            return total;
+        }
+        
+        function getDistance(p1, p2) {
+            return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+        }
+        
+        // 전력 시스템 토글
+        function togglePowerSystem(system) {
+            powerSystems[system] = !powerSystems[system];
+            updateButtonStates();
+            updateStatusInfo();
+        }
+        
+        // 전체 시스템 토글
+        function toggleAllSystems() {
+            const allActive = Object.values(powerSystems).every(state => state);
+            Object.keys(powerSystems).forEach(key => {
+                powerSystems[key] = !allActive;
+            });
+            updateButtonStates();
+            updateStatusInfo();
+        }
+        
+        // 버튼 상태 업데이트
+        function updateButtonStates() {
+            Object.keys(powerSystems).forEach(system => {
+                const btn = document.getElementById(system + 'Btn');
+                if (btn) {
+                    if (powerSystems[system]) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+            
+            const allBtn = document.getElementById('allSystemsBtn');
+            const allActive = Object.values(powerSystems).every(state => state);
+            if (allActive) {
+                allBtn.classList.add('active');
+            } else {
+                allBtn.classList.remove('active');
+            }
+        }
+        
+        // 상태 정보 업데이트
+        function updateStatusInfo() {
+            const activeSystems = Object.keys(powerSystems).filter(key => powerSystems[key]);
+            const statusInfo = document.getElementById('statusInfo');
+            
+            if (activeSystems.length === 0) {
+                statusInfo.textContent = '모든 전력계통이 비활성화되었습니다';
+            } else {
+                statusInfo.textContent = `활성 계통: ${activeSystems.join(', ')} (${activeSystems.length}/5)`;
+            }
+        }
+        
+        // 10프레임 캡처
+        function startFrameCapture() {
+            if (isCapturing) return;
+            
+            isCapturing = true;
+            capturedFrames = [];
+            
+            const captureBtn = document.querySelector('.capture-btn');
+            captureBtn.classList.add('recording');
+            captureBtn.textContent = '📹 캡처 중...';
+            
+            const statusInfo = document.getElementById('statusInfo');
+            statusInfo.textContent = '프레임 캡처 시작...';
+            
+            let frameCount = 0;
+            const maxFrames = 10;
+            const captureInterval = 500; // 0.5초 간격
+            
+            const captureTimer = setInterval(() => {
+                // 현재 캔버스 상태 캡처
+                const frameData = canvas.toDataURL('image/png');
+                capturedFrames.push({
+                    data: frameData,
+                    index: frameCount + 1,
+                    timestamp: new Date().toLocaleTimeString()
+                });
+                
+                // 프레임 미리보기 생성
+                createFramePreview(frameData, frameCount + 1);
+                
+                frameCount++;
+                statusInfo.textContent = `프레임 캡처 중... ${frameCount}/${maxFrames}`;
+                
+                if (frameCount >= maxFrames) {
+                    clearInterval(captureTimer);
+                    isCapturing = false;
+                    
+                    captureBtn.classList.remove('recording');
+                    captureBtn.textContent = '📸 10프레임 캡처 시작';
+                    statusInfo.textContent = `✅ ${maxFrames}개 프레임 캡처 완료!`;
+                }
+            }, captureInterval);
+        }
+        
+        // 프레임 미리보기 생성
+        function createFramePreview(frameData, index) {
+            const framesPreview = document.getElementById('framesPreview');
+            
+            const frameItem = document.createElement('div');
+            frameItem.className = 'frame-item';
+            
+            const canvas = document.createElement('canvas');
+            canvas.className = 'frame-canvas';
+            canvas.width = 150;
+            canvas.height = 113; // 4:3 비율 유지
+            
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = function() {
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            };
+            img.src = frameData;
+            
+            const frameInfo = document.createElement('div');
+            frameInfo.className = 'frame-info';
+            frameInfo.textContent = `Frame ${index}`;
+            
+            const downloadBtn = document.createElement('button');
+            downloadBtn.className = 'download-frame';
+            downloadBtn.textContent = '다운로드';
+            downloadBtn.onclick = () => downloadFrame(frameData, index);
+            
+            frameItem.appendChild(canvas);
+            frameItem.appendChild(frameInfo);
+            frameItem.appendChild(downloadBtn);
+            framesPreview.appendChild(frameItem);
+        }
+        
+        // 개별 프레임 다운로드
+        function downloadFrame(frameData, index) {
+            const link = document.createElement('a');
+            link.download = `power_flow_frame_${String(index).padStart(2, '0')}.png`;
+            link.href = frameData;
+            link.click();
+        }
+        
+        // 모든 프레임 다운로드
+        function downloadAllFrames() {
+            if (capturedFrames.length === 0) {
+                alert('먼저 프레임을 캡처해주세요');
+                return;
+            }
+            
+            capturedFrames.forEach((frame, index) => {
+                setTimeout(() => {
+                    downloadFrame(frame.data, frame.index);
+                }, index * 200);
+            });
+            
+            document.getElementById('statusInfo').textContent = 
+                `📁 ${capturedFrames.length}개 프레임 다운로드 시작...`;
+        }
+        
+        // 프레임 초기화
+        function clearFrames() {
+            capturedFrames = [];
+            document.getElementById('framesPreview').innerHTML = '';
+            document.getElementById('statusInfo').textContent = 
+                '프레임이 초기화되었습니다. 새로운 캡처를 시작하세요.';
+        }
+        
+        // 애니메이션 루프
+        function animate() {
+            if (isAnimating) {
+                drawAircraft();
+            }
+            requestAnimationFrame(animate);
+        }
+        
+        // 초기화
+        aircraftImg.onload = function() {
+            updateButtonStates();
+            updateStatusInfo();
+            animate();
+        };
+        
+        // 이미지 로드 실패시 애니메이션만 시작
+        aircraftImg.onerror = function() {
+            updateButtonStates();
+            updateStatusInfo();
+            animate();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>항공기 제어 버튼 컬렉션</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .container {
+            text-align: center;
+        }
+        
+        .integrated-system-panel {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            border: 3px solid #333;
+            border-radius: 15px;
+            padding: 0;
+            width: 1200px;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .system-header {
+            background: linear-gradient(180deg, #666666, #555555);
+            color: #ffffff;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+            letter-spacing: 2px;
+            text-shadow: none;
+            border-radius: 12px 12px 0 0;
+            border-bottom: 3px solid #333;
+            box-shadow: none;
+        }
+        
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            padding: 30px;
+            justify-items: center;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-button {
+            width: 189px;
+            height: 90px;
+            border-radius: 15px;
+            border: 3px solid #333;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: bold;
+            font-family: 'SF Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+        
+        /* Normal state */
+        .control-button.normal {
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border-color: #333;
+            color: #ffffff;
+        }
+        
+        /* Hover state */
+        .control-button.hover {
+            background: linear-gradient(145deg, #3a3a3a, #2a2a2a);
+            border-color: #444;
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Active/Pressed state */
+        .control-button.active {
+            background: linear-gradient(145deg, #00aa44, #008833);
+            border-color: #00cc55;
+            color: #000000;
+            transform: translateY(1px);
+            animation: activePulse 1s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-button.active::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, rgba(0, 255, 136, 0.2) 70%, transparent 100%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: innerPulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes activePulse {
+            0% { 
+                background: linear-gradient(145deg, #00aa44, #008833);
+                border-color: #00cc55;
+                box-shadow: 
+                    0 2px 10px rgba(0, 170, 68, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            }
+            50% { 
+                background: linear-gradient(145deg, #00ff55, #00cc44);
+                border-color: #00ff88;
+                box-shadow: 
+                    0 2px 15px rgba(0, 170, 68, 0.6),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+                    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+            }
+            100% { 
+                background: linear-gradient(145deg, #00aa44, #008833);
+                border-color: #00cc55;
+                box-shadow: 
+                    0 2px 10px rgba(0, 170, 68, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+            }
+        }
+        
+        @keyframes innerPulse {
+            0% { 
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0.8;
+            }
+            50% { 
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            100% { 
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0.8;
+            }
+        }
+        
+        /* Disabled state */
+        .control-button.disabled {
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            border-color: #222;
+            color: #444;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        /* Error state */
+        .control-button.error {
+            background: linear-gradient(145deg, #aa0000, #880000);
+            border-color: #cc0000;
+            color: #ffffff;
+            animation: errorSingleCycle 3s ease-in-out 1;
+        }
+        
+        @keyframes errorSingleCycle {
+            0% { 
+                opacity: 1;
+                background: linear-gradient(145deg, #aa0000, #880000);
+                border-color: #cc0000;
+                box-shadow: 
+                    0 2px 10px rgba(170, 0, 0, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            }
+            25% { 
+                opacity: 0.85;
+                background: linear-gradient(145deg, #cc3333, #aa2222);
+                border-color: #dd3333;
+                box-shadow: 
+                    0 2px 12px rgba(204, 51, 51, 0.5),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                    0 0 8px rgba(255, 0, 0, 0.3);
+            }
+            50% { 
+                opacity: 0.7;
+                background: linear-gradient(145deg, #dd4444, #bb3333);
+                border-color: #ee4444;
+                box-shadow: 
+                    0 2px 14px rgba(221, 68, 68, 0.6),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                    0 0 12px rgba(255, 0, 0, 0.4);
+            }
+            75% { 
+                opacity: 0.85;
+                background: linear-gradient(145deg, #cc3333, #aa2222);
+                border-color: #dd3333;
+                box-shadow: 
+                    0 2px 12px rgba(204, 51, 51, 0.5),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+                    0 0 8px rgba(255, 0, 0, 0.3);
+            }
+            100% { 
+                opacity: 1;
+                background: linear-gradient(145deg, #aa0000, #880000);
+                border-color: #cc0000;
+                box-shadow: 
+                    0 2px 10px rgba(170, 0, 0, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+            }
+        }
+        
+        .state-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+        
+        .state-indicator.normal { background: #888; }
+        .state-indicator.hover { background: #aaa; }
+        .state-indicator.active { background: #00ff00; }
+        .state-indicator.disabled { background: #444; }
+        .state-indicator.error { background: #ff0000; }
+        
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #00cc6a, #00aa55);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+        }
+        
+        .download-btn.secondary {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        
+        .download-btn.secondary:hover {
+            background: linear-gradient(135deg, #357abd, #2c6aa0);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+        
+        .info {
+            color: #ccc;
+            margin: 20px 0;
+            max-width: 800px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .button-name {
+            color: #ccc;
+            font-size: 12px;
+            margin-top: 10px;
+            font-family: 'SF Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 style="color: #fff; margin-bottom: 10px;">항공기 제어 버튼 컬렉션</h2>
+        <p style="color: #888; font-size: 14px; margin-top: 0;">Motor, Inverter, Battery, Propeller, Servo 제어 버튼 - 모든 상태별</p>
+        
+        <div class="integrated-system-panel">
+            <div class="system-header">
+                CONTROL INTERFACE
+            </div>
+            
+            <div class="buttons-grid">
+                <!-- Motor Button States -->
+                <div class="button-group">
+                    <div class="control-button normal" id="motor-normal">
+                        <div class="state-indicator normal"></div>
+                        MOTOR
+                    </div>
+                    <div class="button-name">Normal</div>
+                </div>
+                
+                <!-- Inverter Button States -->
+                <div class="button-group">
+                    <div class="control-button hover" id="inverter-hover">
+                        <div class="state-indicator hover"></div>
+                        INVERTER
+                    </div>
+                    <div class="button-name">Hover</div>
+                </div>
+                
+                <!-- Battery Button States -->
+                <div class="button-group">
+                    <div class="control-button active" id="battery-active">
+                        <div class="state-indicator active"></div>
+                        BATTERY
+                    </div>
+                    <div class="button-name">Active</div>
+                </div>
+                
+                <!-- Propeller Button States -->
+                <div class="button-group">
+                    <div class="control-button disabled" id="propeller-disabled">
+                        <div class="state-indicator disabled"></div>
+                        PROPELLER
+                    </div>
+                    <div class="button-name">Disabled</div>
+                </div>
+                
+                <!-- Servo Button States -->
+                <div class="button-group">
+                    <div class="control-button error" id="servo-error">
+                        <div class="state-indicator error"></div>
+                        SERVO
+                    </div>
+                    <div class="button-name">Error</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info">
+            <p><span class="highlight">버튼 상태:</span> Normal, Hover, Active, Disabled, Error<br>
+            <span class="highlight">크기:</span> 189x90px (21:9 비율) 동일 크기<br>
+            <span class="highlight">디자인:</span> INTEGRATED SYSTEM 테마 일관성 유지<br>
+            <span class="highlight">다운로드:</span> 개별 파일 또는 ZIP 파일로 일괄 다운로드 지원<br>
+            <span class="highlight">애니메이션:</span> Active (펄스), Error (단일 위애애앵 사이클) 스프라이트 ZIP 제공</p>
+        </div>
+        
+        <div class="download-buttons">
+            <button class="download-btn" onclick="downloadAllButtons()">📦 모든 버튼 상태 다운로드</button>
+            <button class="download-btn secondary" onclick="downloadByButton()">🔧 버튼별 개별 다운로드</button>
+            <button class="download-btn" onclick="downloadAnimatedButtons()" style="background: linear-gradient(135deg, #ff6b35, #e55527);">🎬 애니메이션 스프라이트 ZIP 다운로드</button>
+            <button class="download-btn" onclick="downloadAllAsZip()" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">📂 ZIP 파일로 모든 상태 다운로드</button>
+        </div>
+    </div>
+
+    <script>
+        const buttons = ['Motor', 'Inverter', 'Battery', 'Propeller', 'Servo'];
+        const states = ['normal', 'hover', 'active', 'disabled', 'error'];
+
+        // 모든 버튼 상태 다운로드
+        function downloadAllButtons() {
+            const totalDownloads = buttons.length * states.length;
+            let completedDownloads = 0;
+
+            for (let i = 0; i < buttons.length; i++) {
+                for (let j = 0; j < states.length; j++) {
+                    const buttonName = buttons[i];
+                    const state = states[j];
+                    const delay = (i * states.length + j) * 300; // 300ms 간격으로 다운로드
+                    
+                    setTimeout(() => {
+                        downloadSingleButtonState(buttonName, state);
+                        completedDownloads++;
+                        
+                        console.log(`다운로드 완료: ${buttonName}_${state} (${completedDownloads}/${totalDownloads})`);
+                        
+                        if (completedDownloads === totalDownloads) {
+                            alert(`모든 ${totalDownloads}개 버튼 상태가 다운로드되었습니다.`);
+                        }
+                    }, delay);
+                }
+            }
+        }
+
+        // 버튼별 개별 다운로드
+        function downloadByButton() {
+            buttons.forEach((buttonName, index) => {
+                setTimeout(() => {
+                    downloadAllStatesForButton(buttonName);
+                }, index * 1000); // 1초 간격으로 각 버튼의 모든 상태 다운로드
+            });
+        }
+
+        // 특정 버튼의 모든 상태 다운로드
+        function downloadAllStatesForButton(buttonName) {
+            states.forEach((state, index) => {
+                setTimeout(() => {
+                    downloadSingleButtonState(buttonName, state);
+                }, index * 200);
+            });
+        }
+
+        // 단일 버튼 상태 다운로드
+        function downloadSingleButtonState(buttonName, state) {
+            // 임시 캔버스 생성
+            const canvas = document.createElement('canvas');
+            canvas.width = 189;
+            canvas.height = 90;
+            const ctx = canvas.getContext('2d');
+
+            // 버튼 그리기
+            drawButton(ctx, buttonName, state);
+
+            // 다운로드
+            const link = document.createElement('a');
+            link.download = `${buttonName.toLowerCase()}_${state}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // 캔버스에 버튼 그리기
+        function drawButton(ctx, buttonName, state) {
+            const width = 189;
+            const height = 90;
+            const borderRadius = 20;
+
+            // 상태별 색상 설정
+            let bgGradient, borderColor, textColor, shadowColor, indicatorColor;
+            
+            switch(state) {
+                case 'normal':
+                    bgGradient = ctx.createLinearGradient(0, 0, width, height);
+                    bgGradient.addColorStop(0, '#2a2a2a');
+                    bgGradient.addColorStop(1, '#1a1a1a');
+                    borderColor = '#333';
+                    textColor = '#ffffff';
+                    shadowColor = 'rgba(0, 0, 0, 0.3)';
+                    indicatorColor = '#888';
+                    break;
+                case 'hover':
+                    bgGradient = ctx.createLinearGradient(0, 0, width, height);
+                    bgGradient.addColorStop(0, '#3a3a3a');
+                    bgGradient.addColorStop(1, '#2a2a2a');
+                    borderColor = '#444';
+                    textColor = '#ffffff';
+                    shadowColor = 'rgba(0, 0, 0, 0.4)';
+                    indicatorColor = '#aaa';
+                    break;
+                case 'active':
+                    bgGradient = ctx.createLinearGradient(0, 0, width, height);
+                    bgGradient.addColorStop(0, '#00aa44');
+                    bgGradient.addColorStop(1, '#008833');
+                    borderColor = '#00cc55';
+                    textColor = '#000000';
+                    shadowColor = 'rgba(0, 170, 68, 0.4)';
+                    indicatorColor = '#00ff00';
+                    break;
+                case 'disabled':
+                    bgGradient = ctx.createLinearGradient(0, 0, width, height);
+                    bgGradient.addColorStop(0, '#1a1a1a');
+                    bgGradient.addColorStop(1, '#0a0a0a');
+                    borderColor = '#222';
+                    textColor = '#444';
+                    shadowColor = 'rgba(0, 0, 0, 0.2)';
+                    indicatorColor = '#444';
+                    break;
+                case 'error':
+                    bgGradient = ctx.createLinearGradient(0, 0, width, height);
+                    bgGradient.addColorStop(0, '#aa0000');
+                    bgGradient.addColorStop(1, '#880000');
+                    borderColor = '#cc0000';
+                    textColor = '#ffffff';
+                    shadowColor = 'rgba(170, 0, 0, 0.4)';
+                    indicatorColor = '#ff0000';
+                    break;
+            }
+
+            // 배경 그리기
+            ctx.fillStyle = bgGradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+
+            // 테두리 그리기
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.stroke();
+
+            // 상태 인디케이터 그리기
+            ctx.fillStyle = indicatorColor;
+            ctx.beginPath();
+            ctx.arc(width - 20, 20, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 텍스트 그리기
+            ctx.fillStyle = textColor;
+            ctx.font = 'bold 30px SF Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            // 30px 폰트의 중앙 정렬을 위해 약간 아래로 조정
+            ctx.fillText(buttonName.toUpperCase(), width/2, height/2 + 2);
+        }
+
+        // 애니메이션 스프라이트 다운로드 (언리얼 엔진용)
+        function downloadAnimatedButtons() {
+            // ZIP 다운로드로 변경
+            downloadAnimatedSpritesAsZip();
+        }
+
+
+        // Active 상태 프레임 그리기 (내부 펄스 효과)
+        function drawActiveFrame(ctx, buttonName, progress) {
+            const width = 189;
+            const height = 90;
+            const borderRadius = 15;
+            
+            // 펄스 효과 계산 (사인파 사용)
+            const pulseIntensity = Math.sin(progress * Math.PI * 2) * 0.5 + 0.5;
+            
+            // 펄스에 따른 색상 변화
+            const baseGreen = 170 + pulseIntensity * 85; // 170 ~ 255
+            const darkGreen = 136 + pulseIntensity * 68;  // 136 ~ 204
+            
+            // 배경 그라데이션 (펄스에 따라 밝기 변화)
+            const bgGradient = ctx.createLinearGradient(0, 0, width, height);
+            bgGradient.addColorStop(0, `rgb(0, ${Math.round(baseGreen)}, 68)`);
+            bgGradient.addColorStop(1, `rgb(0, ${Math.round(darkGreen)}, 51)`);
+            
+            ctx.fillStyle = bgGradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            
+            // 내부 펄스 오버레이 (중앙에서 퍼지는 효과)
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const maxRadius = Math.min(width, height) * 0.4;
+            const pulseRadius = maxRadius * pulseIntensity;
+            
+            const pulseGradient = ctx.createRadialGradient(
+                centerX, centerY, 0,
+                centerX, centerY, pulseRadius
+            );
+            pulseGradient.addColorStop(0, `rgba(255, 255, 255, ${0.3 * pulseIntensity})`);
+            pulseGradient.addColorStop(0.7, `rgba(0, 255, 136, ${0.2 * pulseIntensity})`);
+            pulseGradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+            
+            ctx.fillStyle = pulseGradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            
+            // 테두리 (펄스에 따라 밝기 변화)
+            const borderBrightness = 204 + pulseIntensity * 51; // 204 ~ 255
+            ctx.strokeStyle = `rgb(0, ${Math.round(borderBrightness)}, 85)`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.stroke();
+            
+            // 내부 테두리 효과 (펄스에 따라)
+            if (pulseIntensity > 0.3) {
+                ctx.strokeStyle = `rgba(255, 255, 255, ${(pulseIntensity - 0.3) * 0.5})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(5, 5, width - 10, height - 10, borderRadius - 5);
+                ctx.stroke();
+            }
+            
+            // 상태 인디케이터 (펄스에 따라 밝기 변화)
+            const indicatorBrightness = 255 - pulseIntensity * 55; // 255 ~ 200
+            ctx.fillStyle = `rgb(0, ${Math.round(indicatorBrightness)}, 0)`;
+            ctx.beginPath();
+            ctx.arc(width - 20, 20, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 텍스트 (펄스에 따라 약간의 밝기 변화)
+            const textOpacity = 0.8 + pulseIntensity * 0.2;
+            ctx.fillStyle = `rgba(0, 0, 0, ${textOpacity})`;
+            ctx.font = 'bold 30px SF Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(buttonName.toUpperCase(), width/2, height/2 + 2);
+        }
+
+        // Normal 상태 프레임 그리기
+        function drawNormalFrame(ctx, buttonName) {
+            const width = 189;
+            const height = 90;
+            const borderRadius = 15;
+            
+            // 배경 그라데이션
+            const bgGradient = ctx.createLinearGradient(0, 0, width, height);
+            bgGradient.addColorStop(0, '#2a2a2a');
+            bgGradient.addColorStop(1, '#1a1a1a');
+            
+            ctx.fillStyle = bgGradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            
+            // 테두리
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.stroke();
+            
+            // 상태 인디케이터
+            ctx.fillStyle = '#888';
+            ctx.beginPath();
+            ctx.arc(width - 20, 20, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px SF Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(buttonName.toUpperCase(), width/2, height/2 + 2);
+        }
+
+        // Hover 상태 프레임 그리기
+        function drawHoverFrame(ctx, buttonName) {
+            const width = 189;
+            const height = 90;
+            const borderRadius = 15;
+            
+            // 배경 그라데이션
+            const bgGradient = ctx.createLinearGradient(0, 0, width, height);
+            bgGradient.addColorStop(0, '#3a3a3a');
+            bgGradient.addColorStop(1, '#2a2a2a');
+            
+            ctx.fillStyle = bgGradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            
+            // 테두리
+            ctx.strokeStyle = '#444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.stroke();
+            
+            // 약간의 글로우 효과
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.1)';
+            ctx.shadowBlur = 5;
+            ctx.fillStyle = 'transparent';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            // 상태 인디케이터
+            ctx.fillStyle = '#aaa';
+            ctx.beginPath();
+            ctx.arc(width - 20, 20, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px SF Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(buttonName.toUpperCase(), width/2, height/2 + 2);
+        }
+
+        // Disabled 상태 프레임 그리기
+        function drawDisabledFrame(ctx, buttonName) {
+            const width = 189;
+            const height = 90;
+            const borderRadius = 15;
+            
+            // 배경 그라데이션
+            const bgGradient = ctx.createLinearGradient(0, 0, width, height);
+            bgGradient.addColorStop(0, '#1a1a1a');
+            bgGradient.addColorStop(1, '#0a0a0a');
+            
+            ctx.fillStyle = bgGradient;
+            ctx.globalAlpha = 0.6;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            
+            // 테두리
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.stroke();
+            
+            // 상태 인디케이터
+            ctx.fillStyle = '#444';
+            ctx.beginPath();
+            ctx.arc(width - 20, 20, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 텍스트
+            ctx.fillStyle = '#444';
+            ctx.font = 'bold 30px SF Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(buttonName.toUpperCase(), width/2, height/2 + 2);
+        }
+
+        // Error 상태 프레임 그리기 (천천히 위애애앵 위애애앵)
+        function drawErrorFrame(ctx, buttonName, progress) {
+            const width = 189;
+            const height = 90;
+            const borderRadius = 15;
+            
+            // 부드러운 사인파 기반 효과 (0 -> 25% -> 50% -> 75% -> 100%)
+            let intensity;
+            if (progress <= 0.25) {
+                // 0% -> 25%: 서서히 밝아짐
+                intensity = progress / 0.25 * 0.85;
+            } else if (progress <= 0.5) {
+                // 25% -> 50%: 최고 밝기
+                intensity = 0.85 + (progress - 0.25) / 0.25 * 0.15;
+            } else if (progress <= 0.75) {
+                // 50% -> 75%: 다시 중간 밝기
+                intensity = 1.0 - (progress - 0.5) / 0.25 * 0.15;
+            } else {
+                // 75% -> 100%: 원래 상태로 복귀
+                intensity = 0.85 - (progress - 0.75) / 0.25 * 0.85;
+            }
+            
+            // 색상 보간
+            const baseR = 170, baseG = 0, baseB = 0;  // #aa0000
+            const highlightR = 221, highlightG = 68, highlightB = 68;  // #dd4444
+            
+            const r = Math.round(baseR + (highlightR - baseR) * intensity);
+            const g = Math.round(baseG + (highlightG - baseG) * intensity);
+            const b = Math.round(baseB + (highlightB - baseB) * intensity);
+            
+            // 배경 그라데이션
+            const bgGradient = ctx.createLinearGradient(0, 0, width, height);
+            const color1 = `rgb(${r}, ${g}, ${b})`;
+            const color2 = `rgb(${Math.round(r * 0.8)}, ${Math.round(g * 0.8)}, ${Math.round(b * 0.8)})`;
+            
+            bgGradient.addColorStop(0, color1);
+            bgGradient.addColorStop(1, color2);
+            
+            ctx.fillStyle = bgGradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.fill();
+            
+            // 테두리
+            const borderIntensity = 0.8 + intensity * 0.2;
+            ctx.strokeStyle = `rgba(${Math.round(204 * borderIntensity)}, ${Math.round(51 * borderIntensity)}, ${Math.round(51 * borderIntensity)}, 1)`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, width, height, borderRadius);
+            ctx.stroke();
+            
+            // 부드러운 글로우 효과
+            if (intensity > 0.5) {
+                const glowIntensity = (intensity - 0.5) * 2;
+                ctx.shadowColor = `rgba(255, 0, 0, ${glowIntensity * 0.4})`;
+                ctx.shadowBlur = glowIntensity * 12;
+                ctx.fillStyle = 'transparent';
+                ctx.beginPath();
+                ctx.roundRect(0, 0, width, height, borderRadius);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+            
+            // 상태 인디케이터
+            ctx.fillStyle = '#ff0000';
+            ctx.beginPath();
+            ctx.arc(width - 20, 20, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 텍스트 (투명도도 같이 변화)
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.7 + intensity * 0.3})`;
+            ctx.font = 'bold 30px SF Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(buttonName.toUpperCase(), width/2, height/2 + 2);
+        }
+
+        // Canvas roundRect polyfill
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                this.moveTo(x + radius, y);
+                this.lineTo(x + width - radius, y);
+                this.quadraticCurveTo(x + width, y, x + width, y + radius);
+                this.lineTo(x + width, y + height - radius);
+                this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                this.lineTo(x + radius, y + height);
+                this.quadraticCurveTo(x, y + height, x, y + height - radius);
+                this.lineTo(x, y + radius);
+                this.quadraticCurveTo(x, y, x + radius, y);
+                this.closePath();
+            };
+        }
+        // ZIP 파일로 모든 버튼 상태 다운로드
+        async function downloadAllAsZip() {
+            const zip = new JSZip();
+            const folder = zip.folder("control_buttons");
+            let completedCount = 0;
+            const totalCount = buttons.length * states.length;
+            
+            // 진행률 표시용 간단한 로더
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'loading-indicator';
+            loadingDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                font-family: 'SF Mono', monospace;
+                z-index: 1000;
+                text-align: center;
+            `;
+            loadingDiv.innerHTML = `
+                <div>ZIP 파일 생성 중...</div>
+                <div id="progress">0 / ${totalCount}</div>
+            `;
+            document.body.appendChild(loadingDiv);
+            
+            // 모든 버튼 상태의 이미지 데이터를 ZIP에 추가
+            for (let i = 0; i < buttons.length; i++) {
+                for (let j = 0; j < states.length; j++) {
+                    const buttonName = buttons[i];
+                    const state = states[j];
+                    
+                    // 이미지 생성
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 189;
+                    canvas.height = 90;
+                    const ctx = canvas.getContext('2d');
+                    
+                    // 버튼 그리기
+                    drawButton(ctx, buttonName, state);
+                    
+                    // Canvas를 Blob으로 변환
+                    const dataURL = canvas.toDataURL('image/png');
+                    const base64Data = dataURL.split(',')[1];
+                    
+                    // ZIP에 파일 추가
+                    folder.file(`${buttonName.toLowerCase()}_${state}.png`, base64Data, {base64: true});
+                    
+                    completedCount++;
+                    document.getElementById('progress').textContent = `${completedCount} / ${totalCount}`;
+                    
+                    // UI 업데이트를 위한 짧은 딜레이
+                    await new Promise(resolve => setTimeout(resolve, 10));
+                }
+            }
+            
+            // ZIP 파일 생성 및 다운로드
+            loadingDiv.innerHTML = `
+                <div>ZIP 파일 압축 중...</div>
+                <div>잠시만 기다려주세요...</div>
+            `;
+            
+            try {
+                const content = await zip.generateAsync({type:"blob"});
+                
+                // 다운로드 링크 생성
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = 'control_buttons_all_states.zip';
+                link.click();
+                
+                // 로딩 화면 제거
+                document.body.removeChild(loadingDiv);
+                
+                alert(`ZIP 파일 다운로드 완료!\n총 ${totalCount}개 버튼 상태가 포함되었습니다.`);
+                
+            } catch (error) {
+                console.error('ZIP 생성 오류:', error);
+                document.body.removeChild(loadingDiv);
+                alert('ZIP 파일 생성 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 애니메이션 스프라이트를 ZIP으로 다운로드
+        async function downloadAnimatedSpritesAsZip() {
+            const zip = new JSZip();
+            const animatedStates = ['active', 'error'];
+            let totalFrames = 0;
+            let completedFrames = 0;
+            
+            // 총 프레임 수 계산
+            buttons.forEach(buttonName => {
+                animatedStates.forEach(state => {
+                    const frames = state === 'active' ? 15 : 20;
+                    totalFrames += frames;
+                });
+            });
+            
+            // 로딩 인디케이터
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'sprite-loading';
+            loadingDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 20px;
+                border-radius: 10px;
+                font-family: 'SF Mono', monospace;
+                z-index: 1000;
+                text-align: center;
+            `;
+            loadingDiv.innerHTML = `
+                <div>애니메이션 스프라이트 생성 중...</div>
+                <div id="sprite-progress">0 / ${totalFrames}</div>
+            `;
+            document.body.appendChild(loadingDiv);
+            
+            // 각 버튼과 상태별로 애니메이션 프레임 생성
+            for (const buttonName of buttons) {
+                for (const state of animatedStates) {
+                    const frames = state === 'active' ? 15 : 20;
+                    const folder = zip.folder(`${buttonName.toLowerCase()}_${state}_sprites`);
+                    
+                    for (let frame = 0; frame < frames; frame++) {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 189;
+                        canvas.height = 90;
+                        const ctx = canvas.getContext('2d');
+                        
+                        const progress = frame / (frames - 1);
+                        
+                        if (state === 'active') {
+                            drawActiveFrame(ctx, buttonName, progress);
+                        } else if (state === 'error') {
+                            drawErrorFrame(ctx, buttonName, progress);
+                        }
+                        
+                        const dataURL = canvas.toDataURL('image/png');
+                        const base64Data = dataURL.split(',')[1];
+                        
+                        const paddedFrame = String(frame + 1).padStart(3, '0');
+                        folder.file(`${buttonName.toLowerCase()}_${state}_${paddedFrame}.png`, base64Data, {base64: true});
+                        
+                        completedFrames++;
+                        document.getElementById('sprite-progress').textContent = `${completedFrames} / ${totalFrames}`;
+                        
+                        await new Promise(resolve => setTimeout(resolve, 5));
+                    }
+                }
+            }
+            
+            // 정적 상태들도 ZIP에 추가
+            const staticStates = ['normal', 'hover', 'disabled'];
+            const staticFolder = zip.folder('static_states');
+            
+            for (const buttonName of buttons) {
+                for (const state of staticStates) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 189;
+                    canvas.height = 90;
+                    const ctx = canvas.getContext('2d');
+                    
+                    if (state === 'normal') {
+                        drawNormalFrame(ctx, buttonName);
+                    } else if (state === 'hover') {
+                        drawHoverFrame(ctx, buttonName);
+                    } else if (state === 'disabled') {
+                        drawDisabledFrame(ctx, buttonName);
+                    }
+                    
+                    const dataURL = canvas.toDataURL('image/png');
+                    const base64Data = dataURL.split(',')[1];
+                    
+                    staticFolder.file(`${buttonName.toLowerCase()}_${state}.png`, base64Data, {base64: true});
+                }
+            }
+            
+            loadingDiv.innerHTML = `
+                <div>ZIP 파일 압축 중...</div>
+                <div>완료까지 조금만 더...</div>
+            `;
+            
+            try {
+                const content = await zip.generateAsync({type:"blob"});
+                
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = 'control_buttons_with_animations.zip';
+                link.click();
+                
+                document.body.removeChild(loadingDiv);
+                
+                alert(`애니메이션 스프라이트 ZIP 다운로드 완료!\n총 ${totalFrames}개 애니메이션 프레임 + 정적 상태들이 포함되었습니다.`);
+                
+            } catch (error) {
+                console.error('애니메이션 ZIP 생성 오류:', error);
+                document.body.removeChild(loadingDiv);
+                alert('애니메이션 ZIP 파일 생성 중 오류가 발생했습니다.');
+            }
+        }
+
+        // Canvas roundRect polyfill
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, width, height, radius) {
+                this.moveTo(x + radius, y);
+                this.lineTo(x + width - radius, y);
+                this.quadraticCurveTo(x + width, y, x + width, y + radius);
+                this.lineTo(x + width, y + height - radius);
+                this.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                this.lineTo(x + radius, y + height);
+                this.quadraticCurveTo(x, y + height, x, y + height - radius);
+                this.lineTo(x, y + radius);
+                this.quadraticCurveTo(x, y, x + radius, y);
+                this.closePath();
+            };
+        }
+    </script>
+    
+    <!-- JSZip 라이브러리 추가 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</body>
+</html>

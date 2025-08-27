@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSFS 2024 Realistic UI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080"><defs><linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:%2387CEEB;stop-opacity:1" /><stop offset="50%" style="stop-color:%23F0E68C;stop-opacity:1" /><stop offset="100%" style="stop-color:%23DEB887;stop-opacity:1" /></linearGradient></defs><rect width="100%" height="100%" fill="url(%23sky)"/></svg>') center/cover no-repeat;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Tahoma', sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .msfs-ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+        }
+
+        /* 좌측 미니 계기판들 */
+        .left-mini-gauges {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mini-gauge {
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            position: relative;
+        }
+
+        .mini-gauge .value {
+            color: #00ff00;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .mini-gauge .label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 7px;
+            margin-top: 2px;
+        }
+
+        /* 좌측 세로 바 게이지들 */
+        .left-bar-gauges {
+            position: absolute;
+            top: 250px;
+            left: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .vertical-bar {
+            width: 50px;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            position: relative;
+            padding: 3px;
+        }
+
+        .bar-fill {
+            background: linear-gradient(to top, #ff0000, #ffff00, #00ff00);
+            width: 100%;
+            border-radius: 22px;
+            transition: height 0.3s ease;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 8px;
+            text-align: center;
+        }
+
+        /* 우측 정보 패널 */
+        .right-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 12px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            min-width: 120px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 9px;
+        }
+
+        .info-value {
+            color: #00ff00;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .info-value.white {
+            color: #ffffff;
+        }
+
+        .info-value.yellow {
+            color: #ffff00;
+        }
+
+        /* 하단 미니 HUD */
+        .bottom-hud {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .mini-attitude {
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .attitude-sky {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to bottom, #4169E1, #87CEEB);
+        }
+
+        .attitude-ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to bottom, #8B4513, #654321);
+        }
+
+        .attitude-horizon {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .attitude-marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 2px;
+            background: #ffff00;
+        }
+
+        .attitude-marker::before,
+        .attitude-marker::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 2px;
+            background: #ffff00;
+        }
+
+        .attitude-marker::before {
+            left: -10px;
+        }
+
+        .attitude-marker::after {
+            right: -10px;
+        }
+
+        .speed-info {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 6px 10px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .speed-value {
+            color: #00ff00;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .speed-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 9px;
+        }
+
+        .alt-info {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 6px 10px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .alt-value {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .alt-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 9px;
+        }
+
+        /* 상단 좌측 미니 정보 */
+        .top-left-mini {
+            position: absolute;
+            top: 20px;
+            left: 100px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 6px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .top-left-mini .callsign {
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        .top-left-mini .aircraft {
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 2px;
+        }
+
+        /* 애니메이션 */
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+
+        .active {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="msfs-ui">
+        <!-- 좌측 미니 원형 계기들 -->
+        <div class="left-mini-gauges">
+            <div class="mini-gauge active">
+                <div class="value">145</div>
+                <div class="label">KTS</div>
+            </div>
+            <div class="mini-gauge">
+                <div class="value">8.5K</div>
+                <div class="label">ALT</div>
+            </div>
+            <div class="mini-gauge">
+                <div class="value">270</div>
+                <div class="label">HDG</div>
+            </div>
+        </div>
+
+        <!-- 좌측 세로 바 게이지들 -->
+        <div class="left-bar-gauges">
+            <div class="vertical-bar">
+                <div class="bar-fill" style="height: 75%;"></div>
+                <div class="bar-label">FUEL</div>
+            </div>
+            <div class="vertical-bar">
+                <div class="bar-fill" style="height: 60%;"></div>
+                <div class="bar-label">ENG</div>
+            </div>
+        </div>
+
+        <!-- 상단 좌측 미니 정보 -->
+        <div class="top-left-mini">
+            <div class="callsign">N123AB</div>
+            <div class="aircraft">C172</div>
+        </div>
+
+        <!-- 우측 정보 패널 -->
+        <div class="right-info">
+            <div class="info-row">
+                <span class="info-label">SPD:</span>
+                <span class="info-value">145 KTS</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">ALT:</span>
+                <span class="info-value white">8,500 FT</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">HDG:</span>
+                <span class="info-value">270°</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">VS:</span>
+                <span class="info-value yellow">+500</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">COM:</span>
+                <span class="info-value white">121.5</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">NAV:</span>
+                <span class="info-value white">108.2</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">XPDR:</span>
+                <span class="info-value">1200</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">TIME:</span>
+                <span class="info-value white">14:35</span>
+            </div>
+        </div>
+
+        <!-- 하단 중앙 미니 HUD -->
+        <div class="bottom-hud">
+            <div class="speed-info">
+                <div class="speed-value">145</div>
+                <div class="speed-label">KIAS</div>
+            </div>
+
+            <div class="mini-attitude">
+                <div class="attitude-sky"></div>
+                <div class="attitude-ground"></div>
+                <div class="attitude-horizon"></div>
+                <div class="attitude-marker"></div>
+            </div>
+
+            <div class="alt-info">
+                <div class="alt-value">8500</div>
+                <div class="alt-label">FT</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 실시간 시간 업데이트
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toTimeString().substring(0, 5);
+            const timeElement = document.querySelector('.right-info .info-row:last-child .info-value');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
+        }
+
+        // 게이지 애니메이션
+        function animateGauges() {
+            const barFills = document.querySelectorAll('.bar-fill');
+            barFills.forEach((bar, index) => {
+                setInterval(() => {
+                    const currentHeight = parseInt(bar.style.height);
+                    const newHeight = currentHeight + (Math.random() - 0.5) * 10;
+                    const clampedHeight = Math.max(20, Math.min(90, newHeight));
+                    bar.style.height = clampedHeight + '%';
+                }, 2000 + index * 500);
+            });
+        }
+
+        // 속도/고도 변화 시뮬레이션
+        function simulateFlightData() {
+            let speed = 145;
+            let altitude = 8500;
+            let heading = 270;
+
+            setInterval(() => {
+                // 속도 변화
+                speed += (Math.random() - 0.5) * 5;
+                speed = Math.max(80, Math.min(200, speed));
+
+                // 고도 변화
+                altitude += (Math.random() - 0.5) * 100;
+                altitude = Math.max(0, Math.min(15000, altitude));
+
+                // 방향 변화
+                heading += (Math.random() - 0.5) * 10;
+                if (heading < 0) heading += 360;
+                if (heading >= 360) heading -= 360;
+
+                // UI 업데이트
+                document.querySelector('.left-mini-gauges .mini-gauge:nth-child(1) .value').textContent = Math.round(speed);
+                document.querySelector('.left-mini-gauges .mini-gauge:nth-child(2) .value').textContent = (altitude/1000).toFixed(1) + 'K';
+                document.querySelector('.left-mini-gauges .mini-gauge:nth-child(3) .value').textContent = Math.round(heading);
+
+                document.querySelector('.speed-info .speed-value').textContent = Math.round(speed);
+                document.querySelector('.alt-info .alt-value').textContent = Math.round(altitude);
+
+                // 우측 패널 업데이트
+                document.querySelector('.right-info .info-row:nth-child(1) .info-value').textContent = Math.round(speed) + ' KTS';
+                document.querySelector('.right-info .info-row:nth-child(2) .info-value').textContent = Math.round(altitude).toLocaleString() + ' FT';
+                document.querySelector('.right-info .info-row:nth-child(3) .info-value').textContent = Math.round(heading) + '°';
+
+            }, 1000);
+        }
+
+        // 초기화
+        window.addEventListener('load', () => {
+            updateTime();
+            setInterval(updateTime, 1000);
+            animateGauges();
+            simulateFlightData();
+        });
+    </script>
+</body>
+</html>

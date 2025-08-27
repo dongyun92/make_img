@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MSFS - Exact Image Replica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, 
+                #4A90E2 0%,    /* 더 현실적인 하늘색 */
+                #F4A460 20%,   /* 구름 오렌지 */
+                #DEB887 40%,   /* 지면 */
+                #654321 70%,   /* 땅 갈색 */
+                #2F1B14 100%   /* 진한 갈색 */
+            );
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow: hidden;
+        }
+
+        /* 3D 항공기 시뮬레이션 - 중앙 하단 */
+        .aircraft-view {
+            position: absolute;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 40px;
+            background: #404040;
+            clip-path: polygon(20% 0%, 80% 0%, 90% 100%, 10% 100%);
+            border: 1px solid #666;
+        }
+
+        .aircraft-wing {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 60px;
+            background: #505050;
+            clip-path: polygon(10% 50%, 90% 50%, 95% 100%, 5% 100%);
+        }
+
+        /* 좌측 세로 바 게이지들 */
+        .left-gauges {
+            position: absolute;
+            bottom: 60px;
+            left: 30px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .vertical-gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gauge-bar {
+            width: 8px;
+            height: 80px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #00ff00;
+            transition: height 0.5s ease;
+            border-radius: 0 0 5px 5px;
+        }
+
+        .gauge-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 7px;
+            margin-top: 3px;
+            text-align: center;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 우측 정보 패널 */
+        .right-panel {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 6px 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            min-width: 90px;
+            font-size: 10px;
+        }
+
+        .info-line {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Segoe UI', monospace;
+        }
+
+        .info-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-value {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        /* 상단 좌측 작은 정보창 */
+        .top-left-info {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 3px 5px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            font-size: 8px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Segoe UI', monospace;
+        }
+
+        /* 애니메이션 */
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        /* 배경 구름/지형 시뮬레이션 */
+        .background-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50px;
+            animation: float 20s infinite linear;
+        }
+
+        .cloud1 {
+            width: 100px;
+            height: 40px;
+            top: 10%;
+            left: -100px;
+        }
+
+        .cloud2 {
+            width: 150px;
+            height: 60px;
+            top: 25%;
+            left: -150px;
+            animation-delay: -10s;
+        }
+
+        .cloud3 {
+            width: 80px;
+            height: 30px;
+            top: 15%;
+            left: -80px;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            from { left: -200px; }
+            to { left: 100vw; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 배경 구름 애니메이션 -->
+    <div class="background-elements">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- 중앙 항공기 뷰 -->
+    <div class="aircraft-view">
+        <div class="aircraft-wing"></div>
+    </div>
+
+    <!-- 상단 좌측 정보 -->
+    <div class="top-left-info">
+        Aircraft: C172<br>
+        Callsign: N123AB
+    </div>
+
+    <!-- 좌측 세로 게이지들 (참고 이미지와 동일하게) -->
+    <div class="left-gauges">
+        <div class="vertical-gauge">
+            <div class="gauge-bar">
+                <div class="gauge-fill pulse" style="height: 75%;" id="fuel"></div>
+            </div>
+            <div class="gauge-label">FUEL</div>
+        </div>
+        
+        <div class="vertical-gauge">
+            <div class="gauge-bar">
+                <div class="gauge-fill" style="height: 60%;" id="oil"></div>
+            </div>
+            <div class="gauge-label">OIL</div>
+        </div>
+        
+        <div class="vertical-gauge">
+            <div class="gauge-bar">
+                <div class="gauge-fill" style="height: 85%;" id="eng"></div>
+            </div>
+            <div class="gauge-label">ENG</div>
+        </div>
+        
+        <div class="vertical-gauge">
+            <div class="gauge-bar">
+                <div class="gauge-fill" style="height: 45%;" id="temp"></div>
+            </div>
+            <div class="gauge-label">TEMP</div>
+        </div>
+        
+        <div class="vertical-gauge">
+            <div class="gauge-bar">
+                <div class="gauge-fill" style="height: 70%;" id="bat"></div>
+            </div>
+            <div class="gauge-label">BAT</div>
+        </div>
+    </div>
+
+    <!-- 우측 정보 패널 (참고 이미지와 동일하게) -->
+    <div class="right-panel">
+        <div class="info-line">
+            <span>SPD:</span>
+            <span class="info-value" id="speed">145</span>
+        </div>
+        <div class="info-line">
+            <span>ALT:</span>
+            <span class="info-value" id="altitude">8500</span>
+        </div>
+        <div class="info-line">
+            <span>HDG:</span>
+            <span class="info-value" id="heading">270</span>
+        </div>
+        <div class="info-line">
+            <span>VS:</span>
+            <span class="info-value" id="vertspeed">+500</span>
+        </div>
+        <div class="info-line">
+            <span>TIME:</span>
+            <span class="info-value" id="time">14:35</span>
+        </div>
+    </div>
+
+    <script>
+        // 실시간 데이터 업데이트
+        let flightData = {
+            speed: 145,
+            altitude: 8500,
+            heading: 270,
+            vertSpeed: 500
+        };
+
+        function updateFlightData() {
+            // 실제적인 변화량
+            flightData.speed += (Math.random() - 0.5) * 3;
+            flightData.altitude += (Math.random() - 0.5) * 50;
+            flightData.heading += (Math.random() - 0.5) * 2;
+            flightData.vertSpeed += (Math.random() - 0.5) * 100;
+
+            // 값 제한
+            flightData.speed = Math.max(80, Math.min(200, flightData.speed));
+            flightData.altitude = Math.max(0, Math.min(15000, flightData.altitude));
+            if (flightData.heading < 0) flightData.heading += 360;
+            if (flightData.heading >= 360) flightData.heading -= 360;
+            flightData.vertSpeed = Math.max(-1000, Math.min(1000, flightData.vertSpeed));
+
+            // UI 업데이트
+            document.getElementById('speed').textContent = Math.round(flightData.speed);
+            document.getElementById('altitude').textContent = Math.round(flightData.altitude);
+            document.getElementById('heading').textContent = Math.round(flightData.heading);
+            document.getElementById('vertspeed').textContent = 
+                (flightData.vertSpeed >= 0 ? '+' : '') + Math.round(flightData.vertSpeed);
+        }
+
+        // 시간 업데이트
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' + 
+                          now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('time').textContent = timeStr;
+        }
+
+        // 게이지 애니메이션
+        function animateGauges() {
+            const gauges = ['fuel', 'oil', 'eng', 'temp', 'bat'];
+            
+            gauges.forEach((gaugeId, index) => {
+                setInterval(() => {
+                    const gauge = document.getElementById(gaugeId);
+                    const currentHeight = parseInt(gauge.style.height);
+                    const change = (Math.random() - 0.5) * 10;
+                    const newHeight = Math.max(10, Math.min(95, currentHeight + change));
+                    gauge.style.height = newHeight + '%';
+                }, 1500 + index * 300);
+            });
+        }
+
+        // 초기화
+        window.addEventListener('load', () => {
+            updateTime();
+            setInterval(updateTime, 60000); // 1분마다 시간 업데이트
+            setInterval(updateFlightData, 2000); // 2초마다 데이터 업데이트
+            animateGauges();
+        });
+    </script>
+</body>
+</html>
